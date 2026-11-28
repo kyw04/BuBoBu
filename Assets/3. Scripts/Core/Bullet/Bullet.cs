@@ -190,6 +190,12 @@ public class Bullet : NetworkBehaviour, IAttacker, IPoolable
     {
         if (!Object.IsValid || !HasStateAuthority || IsDead) return;
         if (!InvincibilityTimer.Expired(Runner)) return;
+
+        if (other.CompareTag("Block"))
+        {
+            Die();
+            return;
+        }
         
         // 자신과 같은 팀은 피격 대상이 아님 (총알 밟고 점프만 가능)
         if (!other.TryGetComponent(out IDamageable target) || IsAlly(target))
@@ -201,6 +207,7 @@ public class Bullet : NetworkBehaviour, IAttacker, IPoolable
                     stepper.NotifyBubbleStepped(this);
                 Die();
             }
+
             return;
         }
 
