@@ -32,6 +32,8 @@ public class Bullet : NetworkBehaviour, IAttacker, IPoolable
     
     [SerializeField] private Animator animator;
     [SerializeField] private float deathDuration = 0.3f; // 터지는 애니메이션 길이
+    // 바로 아래로 쏠 때의 속도 배율. 수평은 1배, 아래로 기울수록 이 값에 가까워짐 (위로 쏠 때는 1배)
+    [SerializeField, UnityEngine.Range(0f, 1f)] private float downwardSpeedMultiplier = 0.75f;
     [SerializeField] private EffectData spawnEffect;
     [SerializeField] private EffectData deathEffect; // 피격·수명 종료 등으로 터질 때
 
@@ -102,7 +104,7 @@ public class Bullet : NetworkBehaviour, IAttacker, IPoolable
     // 현재 스탯으로 속도/사거리/수명을 다시 계산. 날아가는 중이면 이미 간 거리와 지난 시간은 그대로 두고 남은 부분만 다시 맞춤
     public void RefreshStats()
     {
-        float newSpeed = Mathf.Max(0f, Stats.GetStat(BulletStatType.Speed));
+        float newSpeed = Mathf.Max(0f, Stats.GetStat(BulletStatType.Speed)) * DirectionSpeedMultiplier;
         CurrentSpeed = Mathf.Max(0f, CurrentSpeed + (newSpeed - Speed)); // 날아가는 중에 속도 스탯이 바뀌면 바뀐 만큼만 더함
         Speed = newSpeed;
         Deceleration = Mathf.Max(0f, Stats.GetStat(BulletStatType.Deceleration));
@@ -117,6 +119,10 @@ public class Bullet : NetworkBehaviour, IAttacker, IPoolable
         float remainingLife = Mathf.Max(Stats.GetStat(BulletStatType.LifTime) - elapsed, RemainingTravelTime());
         LifeTimer = CreateTimer(remainingLife);
     }
+
+    // 쏜 방향에 따른 속도 배율. 아래 성분만큼 downwardSpeedMultiplier 쪽으로 줄어듦 (수평 1배 → 바로 아래 0.75배)
+    private float DirectionSpeedMultiplier
+        => Mathf.Lerp(1f, downwardSpeedMultiplier, Mathf.Clamp01(-Direction.normalized.y));
 
     // 감속해도 이 속도 밑으로는 느려지지 않음. 처음 속도가 최소 속도보다 느리면 처음 속도 유지
     private float SpeedFloor => Mathf.Min(MinSpeed, Speed);
