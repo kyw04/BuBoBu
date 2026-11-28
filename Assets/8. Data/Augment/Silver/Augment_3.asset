@@ -30,6 +30,9 @@ MonoBehaviour:
     - rid: 3637287043308192298
       type: {class: AddStatEffect, ns: , asm: Assembly-CSharp}
       data:
+        subject: 0
+        duration: 0
+        seconds: 3
         modifiers:
         - target: 1
           playerStat: 0
@@ -37,9 +40,9 @@ MonoBehaviour:
           bulletStat: 0
           type: 0
           value: 0.2
-        - target: 1
+        - target: 2
           playerStat: 2
           gunStat: 1
-          bulletStat: 0
+          bulletStat: 1
           type: 0
           value: 1

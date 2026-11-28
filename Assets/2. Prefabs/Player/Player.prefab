@@ -329,6 +329,7 @@ GameObject:
   - component: {fileID: 2456993118909662711}
   - component: {fileID: 5647827426344187008}
   - component: {fileID: 6291377031919603107}
+  - component: {fileID: 7613749240703463144}
   m_Layer: 0
   m_Name: Gun
   m_TagString: Untagged
@@ -458,6 +459,31 @@ MonoBehaviour:
     value: 1
   - key: 5
     value: 1
+--- !u!114 &7613749240703463144
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5208859405917070540}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a2e9be095864fa6885643001555113e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BulletStats
+  defaultStats:
+  - key: 0
+    value: 5
+  - key: 1
+    value: 5
+  - key: 2
+    value: 3
+  - key: 3
+    value: 5
+  - key: 6
+    value: 1.5
+  - key: 5
+    value: 3
 --- !u!1 &5435315920340973386
 GameObject:
   m_ObjectHideFlags: 0
@@ -1021,6 +1047,7 @@ MonoBehaviour:
   - {fileID: 5746385360229692827}
   - {fileID: 5647827426344187008}
   - {fileID: 6291377031919603107}
+  - {fileID: 7613749240703463144}
   - {fileID: 1818387676686353450}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &-1839394710438608521
@@ -1065,6 +1092,8 @@ MonoBehaviour:
       Data: 00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000u
   _IsDead:
     _value: 0
+  _IgnoreHitCharges: 0
+  _RoundIgnoreHitCharges: 0
   hitEffect:
     sound: {fileID: 0}
     particle: {fileID: 0}

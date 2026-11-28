@@ -51,6 +51,7 @@ public class Gun : NetworkBehaviour
     // 서버 전용: 증강으로 바꾼 총알. 발사는 서버에서만 하므로 동기화하지 않음
     private NetworkPrefabRef permanentBullet; // 게임이 끝날 때까지
     private NetworkPrefabRef roundBullet;     // 이번 라운드/시간 한정 (permanentBullet보다 우선)
+    private NetworkPrefabRef defaultsPrefab;  // BulletStats 기본값을 맞춰 둔 총알 프리팹
 
     public NetworkPrefabRef CurrentBulletPrefab
         => roundBullet.IsValid ? roundBullet : permanentBullet.IsValid ? permanentBullet : bulletPrefab;
@@ -61,6 +62,7 @@ public class Gun : NetworkBehaviour
         if (!prefab.IsValid) return;
         if (roundOnly) roundBullet = prefab;
         else permanentBullet = prefab;
+        RefreshBulletDefaults();
     }
 
     // 서버 전용: 라운드/시간 한정 총알을 되돌림. prefab을 주면 그 총알일 때만 되돌림 (다른 증강이 덮어쓴 경우 유지)
@@ -68,6 +70,7 @@ public class Gun : NetworkBehaviour
     {
         if (!prefab.IsValid || roundBullet == prefab)
             roundBullet = default;
+        RefreshBulletDefaults();
     }
 
     // 서버 전용: 증강으로 바꾼 총알을 모두 되돌림 (새 게임 시작 전)
@@ -75,11 +78,37 @@ public class Gun : NetworkBehaviour
     {
         permanentBullet = default;
         roundBullet = default;
+        RefreshBulletDefaults();
+    }
+
+    // 총의 총알 스탯(BulletStats)이 지금 쏘는 총알 프리팹의 기본값을 따르게 함
+    // 증강 조건/고정 효과가 총의 총알 스탯을 읽을 때 바뀐 총알 기준 값이 나오도록
+    private void RefreshBulletDefaults()
+    {
+        if (BulletStats == null || Runner == null) return;
+
+        NetworkPrefabRef prefab = CurrentBulletPrefab;
+        if (prefab == defaultsPrefab) return;
+        defaultsPrefab = prefab;
+
+        BulletStats source = null;
+        if (prefab.IsValid)
+        {
+            NetworkObjectGuid guid = (System.Guid)prefab;
+            NetworkObject prefabObject = Runner.Prefabs.Load(Runner.Prefabs.GetId(guid), isSynchronous: true);
+            if (prefabObject != null)
+                source = prefabObject.GetComponent<BulletStats>();
+        }
+
+        if (source == null)
+            Debug.LogWarning($"[Gun] 총알 프리팹({prefab})에 BulletStats가 없어 총알 스탯 기본값을 바꾸지 못했습니다.");
+        BulletStats.UseDefaultsOf(source);
     }
     
     private void Awake()
     {
         Stats = GetComponent<GunStats>();
+        BulletStats = GetComponent<BulletStats>(); // 증강으로 얻은 총알 스탯 보너스를 모아 두는 곳. 쏠 때 총알에 복사됨
         spriteRenderer = GetComponent<SpriteRenderer>();
         if (spriteRenderer != null)
             defaultSprite = spriteRenderer.sprite;
@@ -94,7 +123,10 @@ public class Gun : NetworkBehaviour
         ApplyGunData();
 
         if (HasStateAuthority)
+        {
+            RefreshBulletDefaults();
             RefillAmmo();
+        }
     }
 
     public override void FixedUpdateNetwork()

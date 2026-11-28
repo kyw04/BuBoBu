@@ -65,6 +65,8 @@ public class Bullet : NetworkBehaviour, IAttacker, IPoolable
         if (Stats == null)
             Stats = GetComponent<BulletStats>();
         Stats.ResetBonuses(); // 풀에서 재사용될 때 이전 총알에 적용된 증강 스탯 제거
+        if (owner.Gun != null)
+            Stats.CopyBonusesFrom(owner.Gun.BulletStats); // 증강으로 총에 쌓인 총알 스탯 보너스(사거리 등)를 적용
 
         this.runner = runner;
         Owner = owner;
@@ -102,9 +104,13 @@ public class Bullet : NetworkBehaviour, IAttacker, IPoolable
         ApplyScale();
 
         float elapsed = (runner.Tick - SpawnTick) * runner.DeltaTime;
-        LifeTimer = CreateTimer(Stats.GetStat(BulletStatType.LifTime) - elapsed);
-        RangeTimer = CreateTimer((Speed > 0f ? Range / Speed : 0f) - elapsed);
-        upTime = (Speed > 0f ? UpRange / Speed : 0f) - elapsed;
+        float rangeTime = Speed > 0f ? Range / Speed : 0f;
+        float riseTime = Speed > 0f ? UpRange / Speed : 0f;
+        // 사거리 증강 등으로 앞으로 가고 위로 뜨는 데 걸리는 시간이 수명보다 길어지면, 끝까지 날아가도록 수명을 늘림
+        float lifeTime = Mathf.Max(Stats.GetStat(BulletStatType.LifTime), rangeTime + riseTime);
+        LifeTimer = CreateTimer(lifeTime - elapsed);
+        RangeTimer = CreateTimer(rangeTime - elapsed);
+        upTime = riseTime - elapsed;
     }
 
     private void ApplyScale()

@@ -30,6 +30,24 @@ public abstract class StatContainerBase : NetworkBehaviour
         ResetRoundBonuses();
     }
 
+    // other에 쌓인 보너스/고정 상태를 그대로 가져옴 (기본값은 각자 것을 유지). 총의 총알 스탯 보너스를 쏜 총알에 옮길 때 사용
+    public void CopyBonusesFrom(StatContainerBase other)
+    {
+        if (other == null) return;
+
+        for (int i = 0; i < MaxStats; i++)
+        {
+            Bonus.Set(i, other.Bonus[i]);
+            MultiplierBonus.Set(i, other.MultiplierBonus[i]);
+            RoundBonus.Set(i, other.RoundBonus[i]);
+            RoundMultiplierBonus.Set(i, other.RoundMultiplierBonus[i]);
+            IsFixed.Set(i, other.IsFixed[i]);
+            FixedValue.Set(i, other.FixedValue[i]);
+            IsRoundFixed.Set(i, other.IsRoundFixed[i]);
+            RoundFixedValue.Set(i, other.RoundFixedValue[i]);
+        }
+    }
+
     public void ResetRoundBonuses()
     {
         for (int i = 0; i < MaxStats; i++)
