@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AugmentData
   displayName: "\uACE815"
   description: "\uC790\uC2E0\uC774 \uBC1C\uC0AC\uD55C \uAC70\uD488\uC744 \uBC1F\uC73C\uBA74 \uCCB4\uB825(+2)\uC774 \uD68C\uBCF5\uB429\uB2C8\uB2E4"
-  icon: {fileID: 314188013, guid: f3ffe900923eea7459ca9eacff14ac4b, type: 3}
+  icon: {fileID: -7014150814994402823, guid: a8236f9f15bd4d743b4e4909898ad47a, type: 3}
   rank: 1
   triggers:
   - rid: 2170250774258647202
