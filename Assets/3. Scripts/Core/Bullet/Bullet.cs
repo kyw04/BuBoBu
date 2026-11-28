@@ -211,6 +211,10 @@ public class Bullet : NetworkBehaviour, IAttacker, IPoolable
             return;
         }
 
+        // 맞기 직전 알림 (공중의 적에게 데미지 증가 같은 증강이 여기서 이 총알의 데미지를 바꿈)
+        if (Owner != null && target is Entity hitEntity)
+            Owner.NotifyBulletHitting(this, hitEntity);
+
         target.TakeDamage(this);
         Die();
     }
