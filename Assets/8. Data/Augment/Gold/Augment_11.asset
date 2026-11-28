@@ -21,7 +21,7 @@ MonoBehaviour:
   conditions:
   - rid: 2170250616012013707
   effects:
-  - rid: 2170250616012013711
+  - rid: 3637287357878894721
   references:
     version: 2
     RefIds:
@@ -33,11 +33,8 @@ MonoBehaviour:
       data:
         pick: 2
         n: 1
-    - rid: 2170250616012013711
-      type: {class: BulletStatEffect, ns: , asm: Assembly-CSharp}
+    - rid: 3637287357878894721
+      type: {class: OneBulletStatEffect, ns: , asm: Assembly-CSharp}
       data:
-        modifiers:
-        - stat: 0
-          type: 1
-          value: 0
+        modifiers: []
         damagePercent: 50

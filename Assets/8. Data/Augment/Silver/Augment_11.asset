@@ -20,8 +20,7 @@ MonoBehaviour:
   - rid: 2170250774258647136
   conditions:
   - rid: 2170250616012013677
-  effects:
-  - rid: 2170250774258647135
+  effects: []
   references:
     version: 2
     RefIds:
@@ -30,14 +29,6 @@ MonoBehaviour:
       data:
         maxCount: 5
         resetEachRound: 1
-    - rid: 2170250774258647135
-      type: {class: BulletStatEffect, ns: , asm: Assembly-CSharp}
-      data:
-        modifiers:
-        - stat: 3
-          type: 0
-          value: 2
-        damagePercent: 0
     - rid: 2170250774258647136
       type: {class: OnSelectTrigger, ns: , asm: Assembly-CSharp}
       data: 
