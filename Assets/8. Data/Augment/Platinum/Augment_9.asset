@@ -16,12 +16,12 @@ MonoBehaviour:
   description: "\uC0AC\uAC70\uB9AC\uAC00 \uBB34\uD55C\uC774 \uB429\uB2C8\uB2E4"
   icon: {fileID: 314188013, guid: f3ffe900923eea7459ca9eacff14ac4b, type: 3}
   rank: 2
-  modifiers: []
   triggers:
   - rid: 3637287043308192313
   conditions: []
   effects:
   - rid: 3637287043308192314
+  - rid: 3637287357878895236
   references:
     version: 2
     RefIds:
@@ -31,10 +31,26 @@ MonoBehaviour:
     - rid: 3637287043308192314
       type: {class: AddStatEffect, ns: , asm: Assembly-CSharp}
       data:
+        subject: 0
+        duration: 0
+        seconds: 3
         modifiers:
-        - target: 1
+        - target: 2
           playerStat: 4
           gunStat: 0
-          bulletStat: 0
+          bulletStat: 1
           type: 0
-          value: 100
+          value: 10000
+    - rid: 3637287357878895236
+      type: {class: FixStatEffect, ns: , asm: Assembly-CSharp}
+      data:
+        subject: 0
+        duration: 0
+        seconds: 3
+        fixes:
+        - target: 2
+          playerStat: 0
+          gunStat: 0
+          bulletStat: 6
+          mode: 0
+          value: 3

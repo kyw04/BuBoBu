@@ -14,6 +14,8 @@ public class TeamHealthUI : MonoBehaviour
         public Image healthBar;   // Filled 이미지
         public TextMeshProUGUI maxHealthBarText;
         public TextMeshProUGUI healthBarText;
+        public Image gunImage;         // 지금 들고 있는 총
+        public Image[] augmentImages;  // 얻은 증강 아이콘 (얻은 순서, 칸보다 많으면 앞에서부터만 표시)
     }
 
     [SerializeField] private GameManager game; // 같은 씬의 GameManager
@@ -52,6 +54,35 @@ public class TeamHealthUI : MonoBehaviour
         Apply(team2Slots, team2, team2Color);
     }
 
+    // 총 이미지와 얻은 증강 아이콘. 아이콘이 없는 칸은 꺼서 빈 흰 사각형이 보이지 않게 함
+    private static void ApplyGunAndAugments(Slot slot, Entity entity)
+    {
+        if (slot.gunImage != null)
+            SetIcon(slot.gunImage, entity != null && entity.Gun != null ? entity.Gun.DisplaySprite : null);
+
+        if (slot.augmentImages == null) return;
+
+        AugmentSelector selector = null;
+        if (entity != null)
+            entity.TryGetComponent(out selector);
+        int count = selector != null ? selector.AcquiredCount : 0;
+
+        for (int i = 0; i < slot.augmentImages.Length; i++)
+        {
+            AugmentData augment = i < count ? selector.GetAcquired(i) : null;
+            SetIcon(slot.augmentImages[i], augment != null ? augment.Icon : null);
+        }
+    }
+
+    private static void SetIcon(Image image, Sprite sprite)
+    {
+        if (image == null) return;
+        image.enabled = sprite != null;
+        if (sprite == null || image.sprite == sprite) return;
+        image.sprite = sprite;
+        image.preserveAspect = true;
+    }
+
     private void Apply(Slot[] slots, List<Entity> members, Color color)
     {
         for (int i = 0; i < slots.Length; i++)
@@ -67,7 +98,9 @@ public class TeamHealthUI : MonoBehaviour
             
             if (slot.healthBarText != null)
                 slot.healthBarText.text = entity?.Stats.Health.ToString("#");
-            
+
+            ApplyGunAndAugments(slot, entity);
+
             if (slot.healthBar == null) continue;
 
             slot.healthBar.color = color;

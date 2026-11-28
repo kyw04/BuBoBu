@@ -321,6 +321,8 @@ public class Entity : NetworkBehaviour, IDamageable
         {
             EquippedGun.Stats.ResetBonuses();
             EquippedGun.ResetBullet();
+            if (EquippedGun.BulletStats != null)
+                EquippedGun.BulletStats.ResetBonuses();
         }
     }
 

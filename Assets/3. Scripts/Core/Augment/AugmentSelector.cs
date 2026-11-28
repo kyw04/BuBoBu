@@ -6,6 +6,7 @@ using UnityEngine;
 public class AugmentSelector : NetworkBehaviour
 {
     public const int ChoiceCount = 3;
+    public const int MaxAcquired = 32; // 화면 표시용으로 기록하는 얻은 증강 최대 개수 (넘으면 기록만 안 하고 효과는 적용됨)
 
     [SerializeField] private AugmentDatabase database;
     [SerializeField] private bool offerOnSpawn = true; // 테스트용: 스폰 즉시 증강 선택
@@ -15,6 +16,8 @@ public class AugmentSelector : NetworkBehaviour
     [Networked] public AugmentRank CurrentRank { get; private set; } // 지금 고르는 선택지의 랭크
     [Networked] public NetworkBool IsGunChoice { get; private set; } // true면 선택지가 증강이 아니라 총 (GunDatabase 인덱스)
     [Networked] public int AugmentCount { get; private set; }        // 이번 게임에서 받은 증강 수 = 다음 랭크 순번
+    [Networked, Capacity(MaxAcquired)] private NetworkArray<int> AcquiredIds => default; // 얻은 증강의 database 인덱스 (얻은 순서)
+    [Networked] private int AcquiredTotal { get; set; }
 
     private Gun gun;
     private AugmentManager augmentManager; // 서버 전용: 획득한 증강의 트리거 관리
@@ -25,6 +28,10 @@ public class AugmentSelector : NetworkBehaviour
     public AugmentDatabase Database => database;
     public GunDatabase GunDatabase => gun != null ? gun.Database : null;
     public int GetChoice(int slot) => Choices[slot];
+
+    // 지금까지 얻은 증강 (얻은 순서). 클라이언트에도 동기화되므로 화면 표시에 사용
+    public int AcquiredCount => AcquiredTotal;
+    public AugmentData GetAcquired(int index) => database != null ? database.Get(AcquiredIds[index]) : null;
 
     public override void Spawned()
     {
@@ -92,6 +99,7 @@ public class AugmentSelector : NetworkBehaviour
         if (!HasStateAuthority) return;
 
         AugmentCount = 0;
+        AcquiredTotal = 0;
         IsChoosing = false;
         augmentManager.Clear();
         IsGunChoice = false;
@@ -134,7 +142,16 @@ public class AugmentSelector : NetworkBehaviour
         if (augment == null) return null;
 
         augmentManager.Add(augment);
+        RecordAcquired(index);
         return augment;
+    }
+
+    // 서버 전용: 얻은 증강을 화면 표시용으로 기록 (클라이언트에 동기화됨)
+    private void RecordAcquired(int index)
+    {
+        if (AcquiredTotal >= MaxAcquired) return;
+        AcquiredIds.Set(AcquiredTotal, index);
+        AcquiredTotal++;
     }
 
     [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
@@ -157,6 +174,7 @@ public class AugmentSelector : NetworkBehaviour
             if (augment == null) return;
 
             augmentManager.Add(augment); // trigger → condition → effect
+            RecordAcquired(Choices[slot]);
         }
 
         AugmentCount++;

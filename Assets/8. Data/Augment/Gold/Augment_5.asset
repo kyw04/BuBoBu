@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AugmentData
   displayName: "\uACE85"
   description: "\uC0AC\uAC70\uB9AC(3)\uAC00 \uC99D\uAC00\uD569\uB2C8\uB2E4"
-  icon: {fileID: 314188013, guid: f3ffe900923eea7459ca9eacff14ac4b, type: 3}
+  icon: {fileID: 6085093784512441758, guid: 5e480681b77a22e419155db1b845e989, type: 3}
   rank: 1
-  modifiers: []
   triggers:
   - rid: 3637287043308192287
   conditions: []
@@ -31,10 +30,13 @@ MonoBehaviour:
     - rid: 3637287043308192288
       type: {class: AddStatEffect, ns: , asm: Assembly-CSharp}
       data:
+        subject: 0
+        duration: 0
+        seconds: 3
         modifiers:
-        - target: 1
+        - target: 2
           playerStat: 4
           gunStat: 1
-          bulletStat: 0
+          bulletStat: 1
           type: 0
           value: 3
