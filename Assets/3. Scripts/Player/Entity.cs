@@ -198,9 +198,13 @@ public class Entity : NetworkBehaviour, IDamageable
     // type에 해당하는 전투 이후 seconds초 이상 지났는지 (Both면 공격/피격 모두 그만큼 없어야 함)
     public bool IsOutOfCombat(float seconds, CombatType type = CombatType.Both)
     {
-        bool attackOk = type == CombatType.Hit || Elapsed(LastAttackTick) >= seconds;
-        bool hitOk = type == CombatType.Attack || Elapsed(LastHitTick) >= seconds;
-        return attackOk && hitOk;
+        bool attackOk = Elapsed(LastAttackTick) >= seconds;
+        bool hitOk = Elapsed(LastHitTick) >= seconds;
+
+        if (type == CombatType.Both)
+            return attackOk && hitOk;
+        
+        return (type == CombatType.Hit || attackOk) && (type == CombatType.Attack || hitOk);
     }
 
     private float Elapsed(int tick)
