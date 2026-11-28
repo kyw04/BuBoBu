@@ -159,7 +159,7 @@ public class GameManager : NetworkBehaviour
         if (Phase != GamePhase.Lobby) return;
         if (team < 0 || team >= TeamCount) return;
 
-        Entity entity = FindPlayer(info.Source);
+        Entity entity = FindPlayer(GetSender(info));
         if (entity == null || entity.Team == team) return;
 
         entity.Team = team;
@@ -170,10 +170,13 @@ public class GameManager : NetworkBehaviour
     [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
     public void RPC_StartGame(RpcInfo info = default)
     {
-        if (info.Source != Host || !CanStart) return;
+        if (GetSender(info) != Host || !CanStart) return;
         RollAugmentRanks();
         OfferStartAugments();
     }
+
+    // RPC를 보낸 플레이어. 호스트가 자기 자신에게 보내면 info.Source가 None으로 들어오므로 로컬 플레이어로 바꿈
+    private PlayerRef GetSender(RpcInfo info) => info.IsInvokeLocal ? Runner.LocalPlayer : info.Source;
 
     [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
     public void RPC_ShowStatus(string message, float seconds)
