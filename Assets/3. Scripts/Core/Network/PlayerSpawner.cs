@@ -11,9 +11,24 @@ namespace PangPangShotNetwork
 
         private readonly Dictionary<PlayerRef, NetworkObject> spawnedPlayers = new();
 
+        public NetworkPrefabRef PlayerPrefab => playerPrefab; // 테스트 더미 생성용
+
+        // 게임 씬이 로드되기 전에 들어온 플레이어는 PlayerJoined 때 GameManager가 없어 만들지 못하므로 여기서 마저 만듦
+        // (테스트용 호스트 모드에서 호스트 자신과 먼저 접속한 클라이언트가 이 경우)
+        public override void FixedUpdateNetwork()
+        {
+            if (!Runner.IsServer || GameManager.Get(Runner) == null) return;
+
+            foreach (PlayerRef player in Runner.ActivePlayers)
+            {
+                if (!spawnedPlayers.ContainsKey(player))
+                    PlayerJoined(player);
+            }
+        }
+
         public void PlayerJoined(PlayerRef player)
         {
-            if (!Runner.IsServer) return;
+            if (!Runner.IsServer || spawnedPlayers.ContainsKey(player)) return;
 
             // 로비 러너처럼 게임 씬이 없는 러너에서는 플레이어를 만들지 않음
             GameManager gameManager = GameManager.Get(Runner);
