@@ -13,33 +13,34 @@ MonoBehaviour:
   m_Name: Augment_15
   m_EditorClassIdentifier: Assembly-CSharp::AugmentData
   displayName: "\uACE815"
-  description: "\uC7A5\uC804 \uD6C4 2\uCD08 \uB3D9\uC548 \uACF5\uACA9\uC18D\uB3C4 (-0.5) \uAC00 \uC99D\uAC00\uD569\uB2C8\uB2E4"
+  description: "\uC790\uC2E0\uC774 \uBC1C\uC0AC\uD55C \uAC70\uD488\uC744 \uBC1F\uC73C\uBA74 \uCCB4\uB825(+2)\uC774 \uD68C\uBCF5\uB429\uB2C8\uB2E4"
   icon: {fileID: 314188013, guid: f3ffe900923eea7459ca9eacff14ac4b, type: 3}
   rank: 1
   triggers:
-  - rid: 2170250616012013697
+  - rid: 2170250774258647202
   conditions:
   - rid: -2
   effects:
-  - rid: 3637287043308192294
+  - rid: 2170250774258647206
   references:
     version: 2
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 2170250616012013697
-      type: {class: OnReloadCompleteTrigger, ns: , asm: Assembly-CSharp}
-      data: 
-    - rid: 3637287043308192294
+    - rid: 2170250774258647202
+      type: {class: OnStepBubbleTrigger, ns: , asm: Assembly-CSharp}
+      data:
+        includeAllyBubbles: 0
+    - rid: 2170250774258647206
       type: {class: AddStatEffect, ns: , asm: Assembly-CSharp}
       data:
         subject: 0
-        duration: 2
-        seconds: 2
+        duration: 0
+        seconds: 0.1
         modifiers:
-        - target: 1
-          playerStat: 6
-          gunStat: 3
+        - target: 0
+          playerStat: 0
+          gunStat: 0
           bulletStat: 0
           type: 0
-          value: -0.5
+          value: 2
