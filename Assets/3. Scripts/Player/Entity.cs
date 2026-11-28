@@ -15,7 +15,7 @@ public class Entity : NetworkBehaviour, IDamageable
     [Networked] private int HitCount { get; set; } // 피격 연출 동기화용
     [Networked] public NetworkString<_16> PlayerName { get; set; } // 서버가 연결 토큰에서 읽어 설정
     [Networked] public NetworkBool IsDead { get; private set; }
-    [Networked] private int LastAttackTick { get; set; } // 마지막으로 상대를 맞춘 틱 (0이면 없음)
+    [Networked] private int LastAttackTick { get; set; } // 마지막으로 사격하거나 상대를 맞춘 틱 (0이면 없음)
     [Networked] private int LastHitTick { get; set; }    // 마지막으로 맞은 틱 (0이면 없음)
     [Networked] public int IgnoreHitCharges { get; private set; }      // 피격 무시 횟수 (게임이 끝날 때까지 유지)
     [Networked] public int RoundIgnoreHitCharges { get; private set; } // 이번 라운드만 유지되는 피격 무시 횟수 (먼저 소모)
@@ -198,13 +198,9 @@ public class Entity : NetworkBehaviour, IDamageable
     // type에 해당하는 전투 이후 seconds초 이상 지났는지 (Both면 공격/피격 모두 그만큼 없어야 함)
     public bool IsOutOfCombat(float seconds, CombatType type = CombatType.Both)
     {
-        bool attackOk = Elapsed(LastAttackTick) >= seconds;
-        bool hitOk = Elapsed(LastHitTick) >= seconds;
-
-        if (type == CombatType.Both)
-            return attackOk && hitOk;
-        
-        return (type == CombatType.Hit || attackOk) && (type == CombatType.Attack || hitOk);
+        bool attackOk = type == CombatType.Hit || Elapsed(LastAttackTick) >= seconds;
+        bool hitOk = type == CombatType.Attack || Elapsed(LastHitTick) >= seconds;
+        return attackOk && hitOk;
     }
 
     private float Elapsed(int tick)

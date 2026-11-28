@@ -174,6 +174,7 @@ public class Gun : NetworkBehaviour
         }
 
         FireCount++;
+        if (owner != null) owner.MarkCombat(CombatType.Attack); // 맞추지 않아도 사격하면 전투 중으로 봄
         if (--Ammo <= 0)
             Reload();
     }
