@@ -21,30 +21,25 @@ MonoBehaviour:
   conditions:
   - rid: 2170250616012013681
   effects:
-  - rid: 2170250616012013678
+  - rid: 3637287357878894724
   references:
     version: 2
     RefIds:
-    - rid: 2170250616012013678
-      type: {class: AddStatEffect, ns: , asm: Assembly-CSharp}
-      data:
-        subject: 0
-        duration: 1
-        seconds: 0.1
-        modifiers:
-        - target: 2
-          playerStat: 1
-          gunStat: 0
-          bulletStat: 0
-          type: 0
-          value: 2
     - rid: 2170250616012013680
       type: {class: IntervalTrigger, ns: , asm: Assembly-CSharp}
       data:
-        interval: 1
+        interval: 1.5
         resetOnRoundStart: 1
     - rid: 2170250616012013681
       type: {class: OutOfCombatCondition, ns: , asm: Assembly-CSharp}
       data:
-        combatType: 0
+        combatType: 2
         duration: 2
+    - rid: 3637287357878894724
+      type: {class: AddAmmoEffect, ns: , asm: Assembly-CSharp}
+      data:
+        subject: 0
+        type: 0
+        value: 1
+        allowOverMax: 0
+        cancelReload: 1
