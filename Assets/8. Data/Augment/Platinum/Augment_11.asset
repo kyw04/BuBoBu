@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56e15c4bf8ae1b64492fb85bb005c2b0, type: 3}
+  m_Name: Augment_11
+  m_EditorClassIdentifier: Assembly-CSharp::AugmentData
+  displayName: "\uD50C9"
+  description: "\uC7A5\uC804\uC18D\uB3C4 (-100%)\uAC00 \uAC10\uC18C\uD569\uB2C8\uB2E4"
+  icon: {fileID: 314188013, guid: f3ffe900923eea7459ca9eacff14ac4b, type: 3}
+  rank: 2
+  triggers:
+  - rid: 3637287043308192313
+  conditions: []
+  effects:
+  - rid: 3637287043308192314
+  references:
+    version: 2
+    RefIds:
+    - rid: 3637287043308192313
+      type: {class: OnSelectTrigger, ns: , asm: Assembly-CSharp}
+      data: 
+    - rid: 3637287043308192314
+      type: {class: AddStatEffect, ns: , asm: Assembly-CSharp}
+      data:
+        subject: 0
+        duration: 0
+        seconds: 0.1
+        modifiers:
+        - target: 1
+          playerStat: 4
+          gunStat: 2
+          bulletStat: 0
+          type: 1
+          value: -50

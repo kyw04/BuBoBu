@@ -17,7 +17,7 @@ MonoBehaviour:
   icon: {fileID: 314188013, guid: f3ffe900923eea7459ca9eacff14ac4b, type: 3}
   rank: 1
   triggers:
-  - rid: 2170250616012013695
+  - rid: 2170250774258647177
   conditions:
   - rid: -2
   effects:
@@ -28,11 +28,6 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 2170250616012013695
-      type: {class: IntervalTrigger, ns: , asm: Assembly-CSharp}
-      data:
-        interval: 1
-        resetOnRoundStart: 1
     - rid: 2170250616012013696
       type: {class: AddStatEffect, ns: , asm: Assembly-CSharp}
       data:
@@ -46,6 +41,9 @@ MonoBehaviour:
           bulletStat: 0
           type: 1
           value: 200
+    - rid: 2170250774258647177
+      type: {class: OnSelectTrigger, ns: , asm: Assembly-CSharp}
+      data: 
     - rid: 3637287043308192312
       type: {class: AddStatEffect, ns: , asm: Assembly-CSharp}
       data:

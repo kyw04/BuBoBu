@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: AugmentDatabase
   m_EditorClassIdentifier: Assembly-CSharp::AugmentDatabase
   augments:
-  - {fileID: 11400000, guid: d1f63a9155383454ea50d1c66ebc8011, type: 2}
+  - {fileID: 11400000, guid: 34c3bd5237b1cb34c968922ae022192f, type: 2}
   rankSettings:
   - rank: 0
     displayName: "\uC2E4\uBC84"
