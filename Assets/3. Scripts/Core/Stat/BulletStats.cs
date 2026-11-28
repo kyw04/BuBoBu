@@ -7,7 +7,9 @@ public enum BulletStatType
     Range,
     UpRange,
     LifTime,
-    Size
+    Size,
+    Deceleration, // 초당 속도 감소량 (0이면 감속 없음)
+    MinSpeed      // 감속해도 이 속도 밑으로는 느려지지 않음 (처음 속도가 더 느리면 처음 속도 유지)
 }
 
 // 총알 프리팹에 붙으면 그 총알의 스탯, 총(Gun)에 붙으면 증강으로 얻은 총알 스탯 보너스를 모아 두는 곳

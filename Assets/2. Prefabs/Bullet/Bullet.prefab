@@ -258,10 +258,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BulletStats
   defaultStats:
   - key: 0
-    value: 1.5
+    value: 5
   - key: 1
-    value: 1.5
+    value: 5
   - key: 2
     value: 3
   - key: 3
+    value: 5
+  - key: 6
+    value: 1.5
+  - key: 5
     value: 3
