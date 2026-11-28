@@ -12,6 +12,11 @@ public abstract class StatContainerBase : NetworkBehaviour
     // 이번 라운드에만 적용되는 보너스. 라운드가 시작될 때 ResetRoundBonuses로 초기화
     [Networked, Capacity(MaxStats)] protected NetworkArray<float> RoundBonus => default;
     [Networked, Capacity(MaxStats)] protected NetworkArray<float> RoundMultiplierBonus => default;
+    // 고정된 스탯은 보너스와 상관없이 이 값을 그대로 씀. 라운드 고정이 영구 고정보다 우선
+    [Networked, Capacity(MaxStats)] protected NetworkArray<NetworkBool> IsFixed => default;
+    [Networked, Capacity(MaxStats)] protected NetworkArray<float> FixedValue => default;
+    [Networked, Capacity(MaxStats)] protected NetworkArray<NetworkBool> IsRoundFixed => default;
+    [Networked, Capacity(MaxStats)] protected NetworkArray<float> RoundFixedValue => default;
 
     public void ResetBonuses()
     {
@@ -19,6 +24,8 @@ public abstract class StatContainerBase : NetworkBehaviour
         {
             Bonus.Set(i, 0f);
             MultiplierBonus.Set(i, 0f);
+            IsFixed.Set(i, false);
+            FixedValue.Set(i, 0f);
         }
         ResetRoundBonuses();
     }
@@ -29,6 +36,8 @@ public abstract class StatContainerBase : NetworkBehaviour
         {
             RoundBonus.Set(i, 0f);
             RoundMultiplierBonus.Set(i, 0f);
+            IsRoundFixed.Set(i, false);
+            RoundFixedValue.Set(i, 0f);
         }
     }
 }
@@ -52,9 +61,37 @@ public abstract class StatContainer<TStat> : StatContainerBase where TStat : unm
     public void AddRoundBonusStat(TStat type, float value) => RoundBonus.Set(Idx(type), RoundBonus[Idx(type)] + value);
     public void AddRoundMultiplierBonus(TStat type, float value) => RoundMultiplierBonus.Set(Idx(type), RoundMultiplierBonus[Idx(type)] + value);
 
+    // 스탯을 value로 고정 (roundOnly면 이번 라운드만). 고정된 동안에는 보너스가 바뀌어도 값이 그대로
+    public void SetFixedStat(TStat type, float value, bool roundOnly)
+    {
+        int i = Idx(type);
+        if (roundOnly)
+        {
+            IsRoundFixed.Set(i, true);
+            RoundFixedValue.Set(i, value);
+        }
+        else
+        {
+            IsFixed.Set(i, true);
+            FixedValue.Set(i, value);
+        }
+    }
+
+    public void ClearFixedStat(TStat type, bool roundOnly)
+    {
+        int i = Idx(type);
+        if (roundOnly) IsRoundFixed.Set(i, false);
+        else IsFixed.Set(i, false);
+    }
+
+    public bool IsStatFixed(TStat type) => IsRoundFixed[Idx(type)] || IsFixed[Idx(type)];
+
     public float GetStat(TStat type)
     {
         int i = Idx(type);
+        if (IsRoundFixed[i]) return RoundFixedValue[i];
+        if (IsFixed[i]) return FixedValue[i];
+
         float mul = UnityEngine.Mathf.Max(0f, 1f + MultiplierBonus[i] + RoundMultiplierBonus[i]);
         return (GetDefaultStat(type) + Bonus[i] + RoundBonus[i]) * mul;
     }
