@@ -26,6 +26,7 @@ public class TeamHealthUI : MonoBehaviour
 
     private readonly List<Entity> team1 = new();
     private readonly List<Entity> team2 = new();
+    private readonly Dictionary<Image, float> fullWidths = new(); // Sliced 체력바의 체력 100% 폭
 
     // 로컬 플레이어가 맨 앞, 그 외에는 입장 순서
     private static readonly System.Comparison<Entity> BySlotOrder = (a, b) =>
@@ -104,9 +105,27 @@ public class TeamHealthUI : MonoBehaviour
             if (slot.healthBar == null) continue;
 
             slot.healthBar.color = color;
-            slot.healthBar.fillAmount = entity == null ? 1f
+            SetFill(slot.healthBar, entity == null ? 1f
                 : entity.IsDead ? 0f
-                : Mathf.Clamp01(entity.Stats.Health / Mathf.Max(entity.Stats.MaxHealth, 1f));
+                : Mathf.Clamp01(entity.Stats.Health / Mathf.Max(entity.Stats.MaxHealth, 1f)));
         }
+    }
+
+    // Sliced 이미지는 폭을 줄여서 표시 (둥근 양 끝이 찌그러지지 않음). 기준(pivot) 쪽에서부터 줄어듦
+    // 그 밖의 이미지는 fillAmount 사용
+    private void SetFill(Image bar, float ratio)
+    {
+        if (bar.type != Image.Type.Sliced)
+        {
+            bar.fillAmount = ratio;
+            return;
+        }
+
+        RectTransform rect = bar.rectTransform;
+        if (!fullWidths.TryGetValue(bar, out float fullWidth))
+            fullWidths[bar] = fullWidth = rect.rect.width;
+
+        bar.enabled = ratio > 0f;
+        rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, fullWidth * ratio);
     }
 }
