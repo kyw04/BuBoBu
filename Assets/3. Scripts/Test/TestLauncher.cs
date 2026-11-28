@@ -24,6 +24,7 @@ public class TestLauncher : MonoBehaviour
     private string status;
     private bool showPanel = true;
     private Vector2 augmentScroll;
+    private Vector2 acquiredScroll;
     private readonly List<NetworkObject> dummies = new();
 
     private GameManager Game => runner != null ? GameManager.Get(runner) : null;
@@ -258,6 +259,36 @@ public class TestLauncher : MonoBehaviour
         GUI.enabled = true;
     }
 
+    // 얻은 증강 목록. 같은 증강을 여러 번 얻었으면 xN으로 묶어서 표시
+    private void DrawAcquiredAugments(AugmentSelector selector)
+    {
+        int count = selector.AcquiredCount;
+        GUILayout.Label($"얻은 증강 ({count}개)");
+        if (count == 0) return;
+
+        var stacks = new Dictionary<AugmentData, int>();
+        var order = new List<AugmentData>();
+        for (int i = 0; i < count; i++)
+        {
+            AugmentData augment = selector.GetAcquired(i);
+            if (augment == null) continue;
+            if (stacks.TryGetValue(augment, out int n)) stacks[augment] = n + 1;
+            else { stacks[augment] = 1; order.Add(augment); }
+        }
+
+        AugmentDatabase database = selector.Database;
+        acquiredScroll = GUILayout.BeginScrollView(acquiredScroll, GUILayout.MaxHeight(120));
+        foreach (AugmentData augment in order)
+        {
+            string rank = database != null && database.TryGetRankSetting(augment.Rank, out AugmentRankSetting setting)
+                ? setting.displayName
+                : augment.Rank.ToString();
+            string stack = stacks[augment] > 1 ? $" x{stacks[augment]}" : "";
+            GUILayout.Label($"· [{rank}] {augment.DisplayName}{stack} - {augment.Description}");
+        }
+        GUILayout.EndScrollView();
+    }
+
     private void DrawPlayerSection(Entity player)
     {
         GUILayout.Space(6);
@@ -274,6 +305,8 @@ public class TestLauncher : MonoBehaviour
         GUILayout.EndHorizontal();
 
         if (!player.TryGetComponent(out AugmentSelector selector)) return;
+
+        DrawAcquiredAugments(selector);
 
         GUILayout.BeginHorizontal();
         if (GUILayout.Button("증강 선택 열기")) selector.OfferAugments();

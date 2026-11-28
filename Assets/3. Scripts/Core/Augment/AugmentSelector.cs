@@ -26,6 +26,10 @@ public class AugmentSelector : NetworkBehaviour
     public GunDatabase GunDatabase => gun != null ? gun.Database : null;
     public int GetChoice(int slot) => Choices[slot];
 
+    // 서버 전용: 지금까지 얻은 증강 (테스트 패널 표시용. 클라이언트에서는 항상 0개)
+    public int AcquiredCount => augmentManager != null ? augmentManager.Count : 0;
+    public AugmentData GetAcquired(int index) => augmentManager.Get(index);
+
     public override void Spawned()
     {
         gun = GetComponentInChildren<Gun>();
