@@ -8,7 +8,6 @@ public class AugmentUI : MonoBehaviour
     [SerializeField] private GameObject panel;
     [SerializeField] private AugmentButton[] buttons;
     [SerializeField] private TMP_Text timeText;
-    [SerializeField] private Color gunColor = new(1f, 0.45f, 0.35f);
     [SerializeField] private Sprite gunFrame; // 총 선택 카드 배경 프레임
     [SerializeField] private float inputBlockDuration = 1f; // 패널이 뜬 직후 오클릭 방지
 
@@ -73,7 +72,7 @@ public class AugmentUI : MonoBehaviour
             GunData data = guns != null && i < AugmentSelector.ChoiceCount
                 ? guns.Get(selector.GetChoice(i))
                 : null;
-            buttons[i].SetData(data, gunColor, gunFrame);
+            buttons[i].SetData(data, gunFrame);
         }
     }
 
