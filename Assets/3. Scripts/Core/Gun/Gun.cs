@@ -187,6 +187,25 @@ public class Gun : NetworkBehaviour
     }
 
     public void RefillAmmo() => Ammo = MaxAmmo;
+
+    // 서버 전용: 현재 탄약에 amount발 추가. allowOverMax가 아니면 최대 탄약까지만 채움. 실제로 늘어난 양을 반환
+    // cancelReload면 장전 중일 때 장전을 멈춰서 채운 탄약을 바로 쏠 수 있게 함
+    public int AddAmmo(int amount, bool allowOverMax, bool cancelReload)
+    {
+        if (!HasStateAuthority || amount <= 0) return 0;
+
+        int target = Ammo + amount;
+        if (!allowOverMax)
+            target = Mathf.Min(target, MaxAmmo);
+
+        int added = Mathf.Max(0, target - Ammo);
+        if (added == 0) return 0;
+
+        Ammo = target;
+        if (cancelReload && IsReloading)
+            ReloadTimer = TickTimer.None;
+        return added;
+    }
     
     private void ApplyGunData()
     {

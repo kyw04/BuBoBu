@@ -17,6 +17,9 @@ public class Entity : NetworkBehaviour, IDamageable
     [Networked] public NetworkBool IsDead { get; private set; }
     [Networked] private int LastAttackTick { get; set; } // 마지막으로 상대를 맞춘 틱 (0이면 없음)
     [Networked] private int LastHitTick { get; set; }    // 마지막으로 맞은 틱 (0이면 없음)
+    [Networked] public int IgnoreHitCharges { get; private set; }      // 피격 무시 횟수 (게임이 끝날 때까지 유지)
+    [Networked] public int RoundIgnoreHitCharges { get; private set; } // 이번 라운드만 유지되는 피격 무시 횟수 (먼저 소모)
+    public int TotalIgnoreHitCharges => IgnoreHitCharges + RoundIgnoreHitCharges;
 
     [SerializeField] private EffectData hitEffect; // 플레이어 피격
 
@@ -41,6 +44,7 @@ public class Entity : NetworkBehaviour, IDamageable
     public event Action ReloadCompleted; // 서버 전용: 장전이 끝나 탄약이 찼을 때
     public event Action<Bullet> BulletFired;   // 서버 전용: 총알을 쏠 때 (총알마다, 스폰 직전)
     public event Action<Bullet> BubbleStepped; // 서버 전용: 자신이나 같은 팀의 거품(총알)을 밟았을 때
+    public event Action<Entity> HitIgnored;    // 서버 전용: 피격 무시로 공격을 막았을 때 (공격한 플레이어, 없으면 null)
 
     // Gun이 장전 상태가 바뀔 때 호출 (증강 트리거가 총 교체와 상관없이 플레이어에 구독할 수 있도록 중계)
     public void NotifyReloadStarted() => ReloadStarted?.Invoke();
@@ -125,6 +129,12 @@ public class Entity : NetworkBehaviour, IDamageable
         if (IsDead) return;
         if (Game != null && Game.Phase != GamePhase.Playing) return; // 로비 등 라운드 밖에서는 무적
 
+        if (TryConsumeIgnoreHit())
+        {
+            HitIgnored?.Invoke(attacker.Owner);
+            return;
+        }
+
         float damage = Mathf.Max(attacker.Damage - Stats.Defense, 0f);
         Stats.AddBonusStat(PlayerStatType.Health, -damage);
         HitCount++;
@@ -137,6 +147,43 @@ public class Entity : NetworkBehaviour, IDamageable
         
         if (Stats.Health <= 0f)
             Die();
+    }
+
+    // 서버 전용: 피격 무시 횟수 추가. maxCharges > 0이면 전체 횟수가 그 이상 쌓이지 않음. 실제로 늘어난 횟수를 반환
+    public int AddIgnoreHit(int count, bool roundOnly, int maxCharges = 0)
+    {
+        if (!HasStateAuthority || count <= 0) return 0;
+
+        if (maxCharges > 0)
+            count = Mathf.Min(count, maxCharges - TotalIgnoreHitCharges);
+        if (count <= 0) return 0;
+
+        if (roundOnly) RoundIgnoreHitCharges += count;
+        else IgnoreHitCharges += count;
+        return count;
+    }
+
+    // 서버 전용: 라운드 피격 무시 횟수를 최대 count만큼 제거 (시간제 효과 되돌리기용)
+    public void RemoveRoundIgnoreHit(int count)
+    {
+        if (!HasStateAuthority || count <= 0) return;
+        RoundIgnoreHitCharges = Mathf.Max(0, RoundIgnoreHitCharges - count);
+    }
+
+    // 라운드 횟수를 먼저 쓰고, 없으면 영구 횟수를 씀
+    private bool TryConsumeIgnoreHit()
+    {
+        if (RoundIgnoreHitCharges > 0)
+        {
+            RoundIgnoreHitCharges--;
+            return true;
+        }
+        if (IgnoreHitCharges > 0)
+        {
+            IgnoreHitCharges--;
+            return true;
+        }
+        return false;
     }
 
     // 서버 전용: 공격하거나 맞은 순간을 기록 (비전투 판정용). Both면 둘 다 기록
@@ -214,6 +261,7 @@ public class Entity : NetworkBehaviour, IDamageable
         if (!HasStateAuthority) return;
 
         timedReverts.Clear(); // 라운드 보너스를 통째로 지우므로 남은 되돌리기도 필요 없음
+        RoundIgnoreHitCharges = 0;
         Stats.ResetRoundBonuses();
         if (EquippedGun != null)
         {
@@ -230,6 +278,8 @@ public class Entity : NetworkBehaviour, IDamageable
         if (!HasStateAuthority) return;
 
         timedReverts.Clear();
+        IgnoreHitCharges = 0;
+        RoundIgnoreHitCharges = 0;
         Stats.ResetBonuses();
         if (EquippedGun != null)
         {

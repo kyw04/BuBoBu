@@ -88,6 +88,22 @@ public class AugmentDatabase : ScriptableObject
         return last;
     }
 
+    // 조건에 맞는 증강 중 하나를 무작위로 뽑음. rank가 null이면 모든 랭크에서 뽑고, 후보가 없으면 -1
+    public int PickRandomOne(AugmentRank? rank, System.Predicate<AugmentData> filter = null)
+    {
+        pool.Clear();
+        for (int i = 0; i < augments.Count; i++)
+        {
+            AugmentData augment = augments[i];
+            if (augment == null) continue;
+            if (rank.HasValue && augment.Rank != rank.Value) continue;
+            if (filter != null && !filter(augment)) continue;
+            pool.Add(i);
+        }
+
+        return pool.Count > 0 ? pool[Random.Range(0, pool.Count)] : -1;
+    }
+
     // 해당 랭크 증강 중에서 중복 없이 뽑음. 개수가 부족하면 남는 칸은 -1
     public void PickRandom(AugmentRank rank, int[] result)
     {

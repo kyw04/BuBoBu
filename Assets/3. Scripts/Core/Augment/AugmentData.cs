@@ -36,6 +36,15 @@ public class AugmentData : ScriptableObject
     public IReadOnlyList<IAugmentTrigger> Triggers => triggers;
     public IReadOnlyList<IAugmentCondition> Conditions => conditions;
 
+    public bool HasEffect<T>() where T : IAugmentEffect
+    {
+        foreach (IAugmentEffect effect in effects)
+        {
+            if (effect is T) return true;
+        }
+        return false;
+    }
+
     // 트리거가 발동했을 때 호출. 조건이 모두 맞으면(조건이 없으면 항상) 효과 적용
     // 조건은 횟수 같은 상태를 가질 수 있어서 AugmentManager가 플레이어별로 복제한 목록을 넘김
     public void Apply(AugmentContext context, IReadOnlyList<IAugmentCondition> activeConditions)
