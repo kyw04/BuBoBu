@@ -45,6 +45,8 @@ namespace Player
         public Transform Foot => groundCheck;
         // 서버는 방마다 별도 물리 씬을 쓰므로(Multi-Peer) 전역 Physics2D 대신 러너의 물리 씬으로 검사
         public bool IsGrounded => Runner.GetPhysicsScene2D().OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
+        // 땅에 닿아 있고 올라가는 중이 아님 (점프 직후 아직 발이 땅 근처인 경우는 공중으로 봄)
+        public bool IsOnGround => IsGrounded && rb.linearVelocity.y <= 0.01f;
 
         public override void Spawned()
         {
@@ -75,7 +77,7 @@ namespace Player
             rb.AddForce(Vector2.right * (speedDiff * moveAcceleration), ForceMode2D.Force);
             animator.MoveSpeed = Mathf.Abs(rb.linearVelocity.x);
             
-            bool grounded = IsGrounded && rb.linearVelocity.y <= 0.01f;
+            bool grounded = IsOnGround;
             if (grounded)
                 jumpingCount = 0;
 

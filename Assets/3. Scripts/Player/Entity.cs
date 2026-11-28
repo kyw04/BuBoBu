@@ -20,12 +20,17 @@ public class Entity : NetworkBehaviour, IDamageable
     [Networked] public int IgnoreHitCharges { get; private set; }      // 피격 무시 횟수 (게임이 끝날 때까지 유지)
     [Networked] public int RoundIgnoreHitCharges { get; private set; } // 이번 라운드만 유지되는 피격 무시 횟수 (먼저 소모)
     public int TotalIgnoreHitCharges => IgnoreHitCharges + RoundIgnoreHitCharges;
+    [Networked] private NetworkBool PermanentInvincible { get; set; } // 게임이 끝날 때까지 무적
+    [Networked] private NetworkBool RoundInvincible { get; set; }     // 이번 라운드 동안 무적
+    [Networked] private TickTimer InvincibleTimer { get; set; }       // N초 무적
+    public bool IsInvincible => PermanentInvincible || RoundInvincible || (InvincibleTimer.IsRunning && !InvincibleTimer.Expired(Runner));
 
     [SerializeField] private EffectData hitEffect; // 플레이어 피격
 
     private Rigidbody2D rb;
     private Vector3 baseScale; // 크기 배율 1일 때의 크기
     private NetworkRigidbody2D networkRb;
+    private Player.PlayerMovement movement;
     private Renderer[] renderers;
     private Canvas[] canvases;
     private ChangeDetector changes;
@@ -37,9 +42,11 @@ public class Entity : NetworkBehaviour, IDamageable
     public bool CanAct => !IsDead && (Game == null || Game.CanAct);
     public bool InRound => !IsDead && (Game == null || Game.Phase == GamePhase.Playing); // 살아서 전투 중인 라운드
     public int Round => Game != null ? Game.Round : 0;
+    public bool IsAirborne => movement != null && !movement.IsOnGround; // 서버 판정 기준 공중에 있는지
 
     public event Action Ticked; // 서버 전용: 매 시뮬레이션 틱마다 호출 (시간 트리거용)
     public event Action<Entity, float> HitEnemy; // 서버 전용: 내 공격이 상대에게 맞았을 때 (맞은 상대, 들어간 데미지)
+    public event Action<Bullet, Entity> BulletHitting; // 서버 전용: 내 총알이 상대에게 맞기 직전 (총알, 맞을 상대). 여기서 총알 데미지를 바꾸면 그대로 들어감
     public event Action ReloadStarted;   // 서버 전용: 장전을 시작했을 때
     public event Action ReloadCompleted; // 서버 전용: 장전이 끝나 탄약이 찼을 때
     public event Action<Bullet> BulletFired;   // 서버 전용: 총알을 쏠 때 (총알마다, 스폰 직전)
@@ -51,6 +58,7 @@ public class Entity : NetworkBehaviour, IDamageable
     public void NotifyReloadCompleted() => ReloadCompleted?.Invoke();
     public void NotifyBulletFired(Bullet bullet) => BulletFired?.Invoke(bullet);
     public void NotifyBubbleStepped(Bullet bullet) => BubbleStepped?.Invoke(bullet);
+    public void NotifyBulletHitting(Bullet bullet, Entity target) => BulletHitting?.Invoke(bullet, target);
     public Gun Gun => EquippedGun;
     public GunStats GunStats => EquippedGun.Stats;
     public BulletStats BulletStats => EquippedGun.BulletStats; 
@@ -61,6 +69,7 @@ public class Entity : NetworkBehaviour, IDamageable
         baseScale = transform.localScale;
         rb = GetComponent<Rigidbody2D>();
         networkRb = GetComponent<NetworkRigidbody2D>();
+        movement = GetComponent<Player.PlayerMovement>();
         renderers = GetComponentsInChildren<Renderer>(true);
         canvases = GetComponentsInChildren<Canvas>(true);
     }
@@ -128,6 +137,7 @@ public class Entity : NetworkBehaviour, IDamageable
     {
         if (IsDead) return;
         if (Game != null && Game.Phase != GamePhase.Playing) return; // 로비 등 라운드 밖에서는 무적
+        if (IsInvincible) return; // 무적 효과 중에는 피격 무시 횟수도 쓰지 않음
 
         if (TryConsumeIgnoreHit())
         {
@@ -168,6 +178,27 @@ public class Entity : NetworkBehaviour, IDamageable
     {
         if (!HasStateAuthority || count <= 0) return;
         RoundIgnoreHitCharges = Mathf.Max(0, RoundIgnoreHitCharges - count);
+    }
+
+    // 서버 전용: 무적 추가. Timed는 이미 더 긴 무적이 남아 있으면 그대로 둠
+    public void AddInvincible(StatDuration duration, float seconds = 0f)
+    {
+        if (!HasStateAuthority) return;
+
+        switch (duration)
+        {
+            case StatDuration.Permanent:
+                PermanentInvincible = true;
+                break;
+            case StatDuration.Round:
+                RoundInvincible = true;
+                break;
+            case StatDuration.Timed:
+                float remaining = InvincibleTimer.RemainingTime(Runner) ?? 0f;
+                if (seconds > remaining)
+                    InvincibleTimer = TickTimer.CreateFromSeconds(Runner, seconds);
+                break;
+        }
     }
 
     // 라운드 횟수를 먼저 쓰고, 없으면 영구 횟수를 씀
@@ -262,6 +293,8 @@ public class Entity : NetworkBehaviour, IDamageable
 
         timedReverts.Clear(); // 라운드 보너스를 통째로 지우므로 남은 되돌리기도 필요 없음
         RoundIgnoreHitCharges = 0;
+        RoundInvincible = false;
+        InvincibleTimer = TickTimer.None;
         Stats.ResetRoundBonuses();
         if (EquippedGun != null)
         {
@@ -280,6 +313,9 @@ public class Entity : NetworkBehaviour, IDamageable
         timedReverts.Clear();
         IgnoreHitCharges = 0;
         RoundIgnoreHitCharges = 0;
+        PermanentInvincible = false;
+        RoundInvincible = false;
+        InvincibleTimer = TickTimer.None;
         Stats.ResetBonuses();
         if (EquippedGun != null)
         {
