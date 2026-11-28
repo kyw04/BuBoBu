@@ -124,6 +124,19 @@ public class AugmentSelector : NetworkBehaviour
         ApplyChoice(Random.Range(0, valid));
     }
 
+    // 서버 전용: 선택지와 상관없이 증강을 바로 획득 (무작위 증강 효과 등)
+    // 랭크 순번(AugmentCount)은 늘리지 않음
+    public AugmentData GrantAugment(int index)
+    {
+        if (!HasStateAuthority) return null;
+
+        AugmentData augment = database.Get(index);
+        if (augment == null) return null;
+
+        augmentManager.Add(augment);
+        return augment;
+    }
+
     [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
     private void RPC_Select(int slot) => ApplyChoice(slot);
 
