@@ -26,6 +26,17 @@ public class Gun : NetworkBehaviour
 
     public GunDatabase Database => database;
     public GunData CurrentData => database != null ? database.Get(GunId - 1) : null;
+    // UI에 표시할 지금 총 이미지 (총 증강의 아이콘 → 총 모양 → 기본 총 모양 순)
+    public Sprite DisplaySprite
+    {
+        get
+        {
+            GunData data = CurrentData;
+            if (data != null && data.Icon != null) return data.Icon;
+            if (data != null && data.Sprite != null) return data.Sprite;
+            return defaultSprite;
+        }
+    }
 
     public int MaxAmmo => (int)Stats.GetStat(GunStatType.Ammo);
     public int CurrentAmmo => Ammo;
