@@ -13,22 +13,29 @@ MonoBehaviour:
   m_Name: Augment_11
   m_EditorClassIdentifier: Assembly-CSharp::AugmentData
   displayName: "\uC2E411"
-  description: "\uCD1D\uC54C\uC758 \uD06C\uAE30\uAC00 (50%)\uC99D\uAC00\uD569\uB2C8\uB2E4"
+  description: "\uCD1D\uC54C\uC758 \uD06C\uAE30\uAC00 (100%)\uC99D\uAC00\uD569\uB2C8\uB2E4"
   icon: {fileID: -1370922234, guid: 959ce7f05a48a1e4998e95bb8d148983, type: 3}
   rank: 0
   triggers:
   - rid: 2170250774258647136
   conditions:
-  - rid: 2170250616012013677
-  effects: []
+  - rid: -2
+  effects:
+  - rid: 2170250774258647157
   references:
     version: 2
     RefIds:
-    - rid: 2170250616012013677
-      type: {class: CountCondition, ns: , asm: Assembly-CSharp}
-      data:
-        maxCount: 5
-        resetEachRound: 1
+    - rid: -2
+      type: {class: , ns: , asm: }
     - rid: 2170250774258647136
       type: {class: OnSelectTrigger, ns: , asm: Assembly-CSharp}
       data: 
+    - rid: 2170250774258647157
+      type: {class: SizeEffect, ns: , asm: Assembly-CSharp}
+      data:
+        subject: 0
+        target: 1
+        type: 1
+        value: 100
+        duration: 0
+        seconds: 0.1
