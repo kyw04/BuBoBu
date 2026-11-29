@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56e15c4bf8ae1b64492fb85bb005c2b0, type: 3}
+  m_Name: Augment_13
+  m_EditorClassIdentifier: Assembly-CSharp::AugmentData
+  displayName: "\uC804\uAE30 \uCD1D\uC54C"
+  description: "\uCD1D\uC54C\uC774 \uC804\uAE30 \uCD1D\uC54C\uB85C \uBC14\uB01D\uB2C8\uB2E4. \uB9DE\uD78C \uC0C1\uB300\uB97C 0.5\uCD08 \uB3D9\uC548 \uAE30\uC808\uC2DC\uD0B5\uB2C8\uB2E4"
+  icon: {fileID: -1930159386, guid: fd16c215fca0c2c4fbcca19bf645d604, type: 3}
+  rank: 2
+  triggers:
+  - rid: 5321512702209687833
+  conditions: []
+  effects:
+  - rid: 5321512702209687834
+  references:
+    version: 2
+    RefIds:
+    - rid: 5321512702209687833
+      type: {class: OnSelectTrigger, ns: , asm: Assembly-CSharp}
+      data: 
+    - rid: 5321512702209687834
+      type: {class: ChangeBulletEffect, ns: , asm: Assembly-CSharp}
+      data:
+        subject: 0
+        bulletPrefab:
+          RawGuidValue: 55964c189a9102747be629ac5963b9b0l
+        duration: 0
+        seconds: 3
