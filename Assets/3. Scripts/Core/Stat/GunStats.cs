@@ -8,7 +8,9 @@ public enum GunStatType
     ReloadTime,
     FireSpeed,
     BulletCount,
-    DamageMultiplier
+    DamageMultiplier,
+    FireShake, // 쏠 때 내 화면 흔들림 세기
+    HitShake   // 이 총으로 맞힐 때 쏜 사람/맞은 사람 화면 흔들림 세기
 }
 
 public interface IDamageMultiplier

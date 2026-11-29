@@ -460,6 +460,10 @@ MonoBehaviour:
     value: 1
   - key: 5
     value: 1
+  - key: 6
+    value: 0
+  - key: 7
+    value: 0.4
 --- !u!114 &7613749240703463144
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -927,6 +931,7 @@ GameObject:
   - component: {fileID: 8634942417492196426}
   - component: {fileID: 7412525986694740950}
   - component: {fileID: 2454968856550649639}
+  - component: {fileID: 7208382616122332601}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1098,6 +1103,7 @@ MonoBehaviour:
   hitEffect:
     sound: {fileID: 0}
     particle: {fileID: 0}
+  hitFlash: {fileID: 7208382616122332601}
 --- !u!114 &4924933357840258966
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1203,6 +1209,27 @@ MonoBehaviour:
     _value: 0
   _AugmentCount: 0
   _SelectedSlot: 0
+--- !u!114 &7208382616122332601
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8145728996827313797}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98d270fd3e040164ca6b60377bd3f45c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitFlash
+  targets:
+  - {fileID: 6250100694266739280}
+  - {fileID: 1421515936031517333}
+  - {fileID: 2456993118909662711}
+  - {fileID: 5094379190599419791}
+  flashMaterial: {fileID: 2100000, guid: 770cba59cd87a8642832e59fa4d411dd, type: 2}
+  duration: 0.12
+  startAlpha: 0.9
+  sortingOrderOffset: 1
 --- !u!1 &8901942712545726343
 GameObject:
   m_ObjectHideFlags: 0

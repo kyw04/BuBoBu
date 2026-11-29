@@ -13,6 +13,9 @@ public class Entity : NetworkBehaviour, IDamageable
     [Networked] private Gun EquippedGun { get; set; }
     [Networked] public int Team { get; set; }
     [Networked] private int HitCount { get; set; } // 피격 연출 동기화용
+    // 마지막 피격 정보 (HitCount가 바뀔 때 함께 읽음). 쏜 사람 화면과 맞은 사람 화면만 흔들기 위해 기록
+    [Networked] private PlayerRef LastAttacker { get; set; }
+    [Networked] private float LastHitShake { get; set; } // 쏜 사람 총의 명중 흔들림 (쏜 사람이 나가도 값은 남음)
     [Networked] public NetworkString<_16> PlayerName { get; set; } // 서버가 연결 토큰에서 읽어 설정
     [Networked] public NetworkBool IsDead { get; private set; }
     [Networked] private int LastAttackTick { get; set; } // 마지막으로 사격하거나 상대를 맞춘 틱 (0이면 없음)
@@ -26,6 +29,7 @@ public class Entity : NetworkBehaviour, IDamageable
     public bool IsInvincible => PermanentInvincible || RoundInvincible || (InvincibleTimer.IsRunning && !InvincibleTimer.Expired(Runner));
 
     [SerializeField] private EffectData hitEffect; // 플레이어 피격
+    [SerializeField] private HitFlash hitFlash;    // 피격 시 하얗게 번쩍임
 
     private Rigidbody2D rb;
     private Vector3 baseScale; // 크기 배율 1일 때의 크기
@@ -124,8 +128,21 @@ public class Entity : NetworkBehaviour, IDamageable
             if (change == nameof(IsDead))
                 ApplyDeadState();
             else if (change == nameof(HitCount))
-                hitEffect.Play(transform.position);
+                OnHitVisual();
         }
+    }
+
+    // 피격 연출 (모든 클라이언트). 화면 흔들림은 내가 맞았거나 내가 맞혔을 때만
+    private void OnHitVisual()
+    {
+        hitEffect.Play(transform.position);
+        if (hitFlash != null)
+            hitFlash.Play(); // 맞은 캐릭터 번쩍임은 모든 화면에
+
+        PlayerRef local = Runner.LocalPlayer;
+        bool involved = local != PlayerRef.None && (local == Object.InputAuthority || local == LastAttacker);
+        if (involved)
+            CameraShake.Shake(LastHitShake);
     }
 
     public void ChangeGun(Gun newGun)
@@ -147,6 +164,9 @@ public class Entity : NetworkBehaviour, IDamageable
 
         float damage = Mathf.Max(attacker.Damage - Stats.Defense, 0f);
         Stats.AddBonusStat(PlayerStatType.Health, -damage);
+        Entity owner = attacker.Owner;
+        LastAttacker = owner != null && owner.Object != null ? owner.Object.InputAuthority : PlayerRef.None;
+        LastHitShake = owner != null && owner.Gun != null ? owner.Gun.Stats.GetStat(GunStatType.HitShake) : 0f;
         HitCount++;
         MarkCombat(CombatType.Hit);
         if (attacker.Owner != null)
