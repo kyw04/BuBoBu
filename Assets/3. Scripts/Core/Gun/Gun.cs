@@ -23,18 +23,27 @@ public class Gun : NetworkBehaviour
     private ChangeDetector changes;
     private SpriteRenderer spriteRenderer;
     private Sprite defaultSprite;
+    [SerializeField] private SpriteRenderer tintRenderer; // 팀 색이 입혀지는 총 부분 (Gun Tint)
+    private Sprite defaultTintSprite;
 
     public GunDatabase Database => database;
     public GunData CurrentData => database != null ? database.Get(GunId - 1) : null;
-    // UI에 표시할 지금 총 이미지 (총 증강의 아이콘 → 총 모양 → 기본 총 모양 순)
-    public Sprite DisplaySprite
+    // 지금 총 모양 (베이스 + 팀 색 틴트). 총 데이터에 없으면 기본 총 모양
+    public Sprite BaseSprite
     {
         get
         {
             GunData data = CurrentData;
-            if (data != null && data.Icon != null) return data.Icon;
-            if (data != null && data.Sprite != null) return data.Sprite;
-            return defaultSprite;
+            return data != null && data.Sprite != null ? data.Sprite : defaultSprite;
+        }
+    }
+
+    public Sprite TintSprite
+    {
+        get
+        {
+            GunData data = CurrentData;
+            return data != null && data.TintSprite != null ? data.TintSprite : defaultTintSprite;
         }
     }
 
@@ -123,6 +132,8 @@ public class Gun : NetworkBehaviour
         spriteRenderer = GetComponent<SpriteRenderer>();
         if (spriteRenderer != null)
             defaultSprite = spriteRenderer.sprite;
+        if (tintRenderer != null)
+            defaultTintSprite = tintRenderer.sprite;
     }
 
     public override void Spawned()
@@ -257,7 +268,9 @@ public class Gun : NetworkBehaviour
         Stats.SetData(data);
 
         if (spriteRenderer != null)
-            spriteRenderer.sprite = data != null && data.Sprite != null ? data.Sprite : defaultSprite;
+            spriteRenderer.sprite = BaseSprite;
+        if (tintRenderer != null)
+            tintRenderer.sprite = TintSprite;
     }
 
     private void ApplyAim()
