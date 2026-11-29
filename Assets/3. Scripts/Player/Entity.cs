@@ -132,6 +132,12 @@ public class Entity : NetworkBehaviour, IDamageable
         }
     }
 
+    // 방어력을 비율로 적용: 받는 데미지 = 데미지 × 100 / (100 + 방어력)
+    // 방어력 20 → 약 17% 감소, 100 → 50% 감소. 아무리 높아도 0이 되지 않아 여러 발로 나눠 쏘는 총도 공평하게 줄어듦
+    // 방어력이 음수면 반대로 더 받음 (2 - 100 / (100 - 방어력)): -20 → 약 17% 증가, 최대 2배
+    public static float DefenseMultiplier(float defense)
+        => defense >= 0f ? 100f / (100f + defense) : 2f - 100f / (100f - defense);
+
     // 피격 연출 (모든 클라이언트). 화면 흔들림은 내가 맞았거나 내가 맞혔을 때만
     private void OnHitVisual()
     {
@@ -162,7 +168,7 @@ public class Entity : NetworkBehaviour, IDamageable
             return;
         }
 
-        float damage = Mathf.Max(attacker.Damage - Stats.Defense, 0f);
+        float damage = Mathf.Max(attacker.Damage * DefenseMultiplier(Stats.Defense), 0f);
         Stats.AddBonusStat(PlayerStatType.Health, -damage);
         Entity owner = attacker.Owner;
         LastAttacker = owner != null && owner.Object != null ? owner.Object.InputAuthority : PlayerRef.None;
