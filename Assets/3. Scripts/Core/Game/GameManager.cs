@@ -82,7 +82,7 @@ public class GameManager : NetworkBehaviour
     public override void Spawned()
     {
         instances[Runner] = this;
-
+        
         if (HasStateAuthority)
         {
             LastRoundWinner = -1;

@@ -1,2 +1,14 @@
 fileFormatVersion: 2
 guid: 0b5cd4f28f8be4545851f3f4a2eebc08
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - crosshairTex: {fileID: 2800000, guid: bdb515509988f8848847379203ff0a1d, type: 3}
+  - messageUI: {instanceID: 0}
+  - augmentDatabase: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
