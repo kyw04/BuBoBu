@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AugmentData
   displayName: "\uACE819"
   description: "\uBB34\uC791\uC704 \uD50C\uB808 \uC99D\uAC15\uC744 \uD68D\uB4DD\uD569\uB2C8\uB2E4"
-  icon: {fileID: 3277556518994878916, guid: 5bbc35492ae389147ba48de1d20738eb, type: 3}
+  icon: {fileID: 21300000, guid: 5bbc35492ae389147ba48de1d20738eb, type: 3}
   rank: 1
   triggers:
-  - rid: 2170250774258647202
+  - rid: 5321512694253093822
   conditions:
   - rid: -2
   effects:
@@ -27,10 +27,6 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 2170250774258647202
-      type: {class: OnStepBubbleTrigger, ns: , asm: Assembly-CSharp}
-      data:
-        includeAllyBubbles: 0
     - rid: 2170250774258647213
       type: {class: RandomAugmentEffect, ns: , asm: Assembly-CSharp}
       data:
@@ -39,3 +35,6 @@ MonoBehaviour:
         rankMode: 1
         rank: 2
         allowChain: 0
+    - rid: 5321512694253093822
+      type: {class: OnSelectTrigger, ns: , asm: Assembly-CSharp}
+      data: 
