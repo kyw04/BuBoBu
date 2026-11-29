@@ -37,6 +37,8 @@ public class GameManager : NetworkBehaviour
     [SerializeField] private float closeDelay = 1f;         // 방 닫힘 알림(RPC)이 클라이언트에 도착할 여유
     [SerializeField] private GameMessageUI messageUI;
     [SerializeField] private AugmentDatabase augmentDatabase; // 증강 랭크 순서를 뽑을 때 사용
+    [SerializeField] private StageMap[] maps;  // 라운드마다 이 중 하나를 랜덤으로 생성 (0번은 로비 맵)
+    [SerializeField] private Transform mapRoot; // 맵을 생성할 부모 (씬 오브젝트여야 방 씬에 속함)
 
     [Networked] public GamePhase Phase { get; private set; }
     [Networked] public int Round { get; private set; }
@@ -46,6 +48,10 @@ public class GameManager : NetworkBehaviour
     [Networked] public PlayerRef Host { get; private set; }
     [Networked, Capacity(TeamCount)] private NetworkArray<int> Wins => default;
     [Networked, Capacity(AugmentRankCount)] private NetworkArray<int> AugmentRanks => default; // AugmentRank 값
+    [Networked] public int MapIndex { get; private set; } // 현재 맵 (maps 인덱스). 서버만 정함
+
+    private StageMap currentMap;
+    private int loadedMapIndex = -1;
 
     private readonly List<Entity> players = new();
     private readonly List<Bullet> bullets = new();
@@ -88,6 +94,45 @@ public class GameManager : NetworkBehaviour
             LastRoundWinner = -1;
             RollAugmentRanks(); // 로비 테스트(offerOnSpawn)용. 게임 시작 시 다시 뽑음
         }
+
+        ApplyMap(); // 늦게 들어온 클라이언트도 현재 맵을 바로 생성
+    }
+
+    // 클라이언트는 서버가 바꾼 MapIndex를 따라 맵을 교체
+    public override void Render() => ApplyMap();
+
+    // MapIndex와 생성된 맵이 다르면 이전 맵을 지우고 새 맵을 생성 (서버/클라이언트 공통)
+    private void ApplyMap()
+    {
+        if (MapIndex == loadedMapIndex) return;
+
+        loadedMapIndex = MapIndex;
+        if (currentMap != null)
+        {
+            currentMap.gameObject.SetActive(false); // Destroy는 프레임 끝에 처리되므로 충돌체를 먼저 끔
+            Destroy(currentMap.gameObject);
+            currentMap = null;
+        }
+
+        if (maps == null || MapIndex < 0 || MapIndex >= maps.Length || maps[MapIndex] == null)
+        {
+            if (maps != null && maps.Length > 0)
+                Debug.LogWarning($"[GameManager] 맵 인덱스 {MapIndex}에 해당하는 맵이 없습니다.");
+            return;
+        }
+
+        currentMap = Instantiate(maps[MapIndex], mapRoot != null ? mapRoot : transform);
+
+        // 데디 서버는 렌더링하지 않고, 한 프로세스에서 방 여러 개가 전역 스카이박스를 공유하므로 제외 (호스트 테스트 모드는 적용)
+        if (Runner.Mode != SimulationModes.Server && currentMap.Skybox != null)
+            RenderSettings.skybox = currentMap.Skybox;
+    }
+
+    // 서버 전용: 맵을 바꾸고 같은 틱에 바로 생성 (이어서 하는 부활이 새 맵 스폰 위치를 쓰도록)
+    private void ChangeMap(int index)
+    {
+        MapIndex = index;
+        ApplyMap();
     }
 
     public override void Despawned(NetworkRunner runner, bool hasState)
@@ -141,7 +186,9 @@ public class GameManager : NetworkBehaviour
 
     public Vector3 GetSpawnPosition(int team, int index)
     {
-        Transform[] points = team == 0 ? team1SpawnPoints : team2SpawnPoints;
+        Transform[] points = currentMap != null && currentMap.GetSpawnPoints(team).Length > 0
+            ? currentMap.GetSpawnPoints(team)
+            : team == 0 ? team1SpawnPoints : team2SpawnPoints; // 맵에 스폰 위치가 없으면 씬 스폰 위치
         if (points == null || points.Length == 0) return transform.position;
         return points[index % points.Length].position;
     }
@@ -221,6 +268,7 @@ public class GameManager : NetworkBehaviour
         Phase = GamePhase.RoundStart;
         PhaseTimer = TickTimer.CreateFromSeconds(Runner, roundStartDelay);
         ClearBullets();
+        ChangeMap(StageMap.RollIndex(maps?.Length ?? 0, MapIndex)); // 부활 전에 맵 교체
 
         var teamIndex = new int[TeamCount];
         foreach (Entity entity in Players)
@@ -318,6 +366,7 @@ public class GameManager : NetworkBehaviour
         Round = 0;
         LastRoundWinner = -1;
         LastRoundTimeout = false;
+        ChangeMap(0); // 로비는 0번 맵
 
         var teamIndex = new int[TeamCount];
         foreach (Entity entity in Players)

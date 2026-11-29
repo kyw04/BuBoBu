@@ -119,6 +119,37 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &38013075
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 38013076}
+  m_Layer: 0
+  m_Name: Map Root
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &38013076
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 38013075}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &330585543
 GameObject:
   m_ObjectHideFlags: 0
@@ -803,63 +834,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &960976162
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 875686055342890633, guid: 8c5dca12d5e1c19408f42e0f8f78162e, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 875686055342890633, guid: 8c5dca12d5e1c19408f42e0f8f78162e, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 875686055342890633, guid: 8c5dca12d5e1c19408f42e0f8f78162e, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 875686055342890633, guid: 8c5dca12d5e1c19408f42e0f8f78162e, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 875686055342890633, guid: 8c5dca12d5e1c19408f42e0f8f78162e, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 875686055342890633, guid: 8c5dca12d5e1c19408f42e0f8f78162e, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 875686055342890633, guid: 8c5dca12d5e1c19408f42e0f8f78162e, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 875686055342890633, guid: 8c5dca12d5e1c19408f42e0f8f78162e, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 875686055342890633, guid: 8c5dca12d5e1c19408f42e0f8f78162e, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 875686055342890633, guid: 8c5dca12d5e1c19408f42e0f8f78162e, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4843125855736530462, guid: 8c5dca12d5e1c19408f42e0f8f78162e, type: 3}
-      propertyPath: m_Name
-      value: Stage_0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 8c5dca12d5e1c19408f42e0f8f78162e, type: 3}
 --- !u!1 &1508028444
 GameObject:
   m_ObjectHideFlags: 0
@@ -904,11 +878,17 @@ MonoBehaviour:
   closeDelay: 1
   messageUI: {fileID: 421455710}
   augmentDatabase: {fileID: 11400000, guid: 2907192a1ac86ba44a5459e5995785d0, type: 2}
+  maps:
+  - {fileID: 2749459009987683222, guid: 8c5dca12d5e1c19408f42e0f8f78162e, type: 3}
+  - {fileID: 2749459009987683222, guid: ff6dfd7c86d348e4caaaf3a84f44e227, type: 3}
+  - {fileID: 2749459009987683222, guid: d43d0aeb56c36194687d86bab49c6cf2, type: 3}
+  mapRoot: {fileID: 38013076}
   _Phase: 0
   _Round: 0
   _LastRoundWinner: 0
   _LastRoundTimeout:
     _value: 0
+  _MapIndex: 0
 --- !u!114 &1508028446
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1907,7 +1887,6 @@ SceneRoots:
   - {fileID: 330585546}
   - {fileID: 410087041}
   - {fileID: 832575519}
-  - {fileID: 960976162}
   - {fileID: 338114338}
   - {fileID: 1508028447}
   - {fileID: 4505530014244248930}
@@ -1916,3 +1895,4 @@ SceneRoots:
   - {fileID: 1859156638299231507}
   - {fileID: 459371541}
   - {fileID: 498664527}
+  - {fileID: 38013076}
