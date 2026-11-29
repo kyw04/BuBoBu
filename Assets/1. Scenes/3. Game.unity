@@ -880,8 +880,8 @@ MonoBehaviour:
   augmentDatabase: {fileID: 11400000, guid: 2907192a1ac86ba44a5459e5995785d0, type: 2}
   maps:
   - {fileID: 2749459009987683222, guid: 8c5dca12d5e1c19408f42e0f8f78162e, type: 3}
-  - {fileID: 2749459009987683222, guid: ff6dfd7c86d348e4caaaf3a84f44e227, type: 3}
   - {fileID: 2749459009987683222, guid: d43d0aeb56c36194687d86bab49c6cf2, type: 3}
+  - {fileID: 2749459009987683222, guid: ff6dfd7c86d348e4caaaf3a84f44e227, type: 3}
   mapRoot: {fileID: 38013076}
   _Phase: 0
   _Round: 0
