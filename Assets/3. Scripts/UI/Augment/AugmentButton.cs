@@ -8,7 +8,8 @@ using UnityEngine.EventSystems;
 [RequireComponent(typeof(Button))]
 public class AugmentButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
-    [SerializeField] private Image iconImage;
+    [SerializeField] private Image iconImage;      // 증강 아이콘 / 총 베이스
+    [SerializeField] private Image iconTintImage;  // 총 틴트 (팀 색). 증강 카드에서는 꺼짐
     [SerializeField] private TMP_Text nameText; // 선택 사항
     [SerializeField] private TMP_Text descriptionText;
     [SerializeField] private Image rankFrame; // 선택 사항: 랭크 프레임 스프라이트를 표시할 카드 배경
@@ -55,9 +56,11 @@ public class AugmentButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         if (database != null && database.TryGetRankSetting(data.Rank, out AugmentRankSetting rank))
             frameSprite = rank.frame;
         Set(data.DisplayName, data.Description, data.Icon, frameSprite);
+        SetTint(null, Color.white);
     }
 
-    public void SetData(GunData data, Sprite frameSprite)
+    // 총 카드: 베이스 위에 팀 색 틴트를 겹쳐서 플레이어가 들 총 모양 그대로 보여줌
+    public void SetData(GunData data, Sprite frameSprite, Sprite baseSprite, Sprite tintSprite, Color tintColor)
     {
         if (data == null)
         {
@@ -65,7 +68,16 @@ public class AugmentButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             return;
         }
 
-        Set(data.DisplayName, data.Description, data.Icon, frameSprite);
+        Set(data.DisplayName, data.Description, baseSprite, frameSprite);
+        SetTint(tintSprite, tintColor);
+    }
+
+    private void SetTint(Sprite sprite, Color color)
+    {
+        if (iconTintImage == null) return;
+        iconTintImage.sprite = sprite;
+        iconTintImage.color = color;
+        iconTintImage.enabled = sprite != null;
     }
 
     private void Set(string displayName, string description, Sprite icon, Sprite frameSprite)

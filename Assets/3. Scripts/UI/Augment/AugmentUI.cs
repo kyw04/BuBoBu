@@ -94,12 +94,22 @@ public class AugmentUI : MonoBehaviour
     private void ShowGuns()
     {
         GunDatabase guns = selector.GunDatabase;
+        Gun gun = selector.Gun;
+        // 틴트는 고르는 플레이어의 팀 색 (손에 든 총과 같은 색)
+        Color tintColor = Color.white;
+        Player.PlayerColorTag colorTag = selector.GetComponentInChildren<Player.PlayerColorTag>();
+        if (colorTag != null && selector.TryGetComponent(out Entity entity))
+            tintColor = colorTag.GetTeamColor(entity.Team);
+
         for (int i = 0; i < buttons.Length; i++)
         {
             GunData data = guns != null && i < AugmentSelector.ChoiceCount
                 ? guns.Get(selector.GetChoice(i))
                 : null;
-            buttons[i].SetData(data, gunFrame);
+            buttons[i].SetData(data, gunFrame,
+                gun != null ? gun.GetBaseSprite(data) : null,
+                gun != null ? gun.GetTintSprite(data) : null,
+                tintColor);
         }
     }
 

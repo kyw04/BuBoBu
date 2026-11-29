@@ -31,6 +31,7 @@ public class AugmentSelector : NetworkBehaviour
 
     public AugmentDatabase Database => database;
     public GunDatabase GunDatabase => gun != null ? gun.Database : null;
+    public Gun Gun => gun;
     public int GetChoice(int slot) => Choices[slot];
 
     // 지금까지 얻은 증강 (얻은 순서). 클라이언트에도 동기화되므로 화면 표시에 사용

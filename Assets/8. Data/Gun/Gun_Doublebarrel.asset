@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3425aecfce9b9884eb14de406bbd7662, type: 3}
+  m_Name: Gun_Doublebarrel
+  m_EditorClassIdentifier: Assembly-CSharp::GunData
+  displayName: "\uB354\uBE14\uBC30\uB7F4"
+  description: "\uC0B0\uD0C4\uCD1D"
+  baseSprite: {fileID: 21300000, guid: 7d29c18f149c01f46a3692700be6e45c, type: 3}
+  tintSprite: {fileID: 21300000, guid: 7506c03d5d6d44e48863e417ad1c6c9f, type: 3}
+  stats:
+  - key: 3
+    value: 0.5
+  - key: 5
+    value: 0.4
+  - key: 0
+    value: 2
+  - key: 1
+    value: 45
+  - key: 4
+    value: 5
+  - key: 2
+    value: 2
+  - key: 6
+    value: 0
+  - key: 7
+    value: 0.5

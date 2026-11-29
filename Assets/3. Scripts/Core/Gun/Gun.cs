@@ -29,23 +29,12 @@ public class Gun : NetworkBehaviour
     public GunDatabase Database => database;
     public GunData CurrentData => database != null ? database.Get(GunId - 1) : null;
     // 지금 총 모양 (베이스 + 팀 색 틴트). 총 데이터에 없으면 기본 총 모양
-    public Sprite BaseSprite
-    {
-        get
-        {
-            GunData data = CurrentData;
-            return data != null && data.Sprite != null ? data.Sprite : defaultSprite;
-        }
-    }
+    public Sprite BaseSprite => GetBaseSprite(CurrentData);
+    public Sprite TintSprite => GetTintSprite(CurrentData);
 
-    public Sprite TintSprite
-    {
-        get
-        {
-            GunData data = CurrentData;
-            return data != null && data.TintSprite != null ? data.TintSprite : defaultTintSprite;
-        }
-    }
+    // 아무 총 데이터의 모양 (총 선택 카드용). 비어 있는 쪽은 기본 총 모양으로
+    public Sprite GetBaseSprite(GunData data) => data != null && data.BaseSprite != null ? data.BaseSprite : defaultSprite;
+    public Sprite GetTintSprite(GunData data) => data != null && data.TintSprite != null ? data.TintSprite : defaultTintSprite;
 
     public int MaxAmmo => (int)Stats.GetStat(GunStatType.Ammo);
     public int CurrentAmmo => Ammo;
@@ -172,7 +161,11 @@ public class Gun : NetworkBehaviour
         foreach (var change in changes.DetectChanges(this))
         {
             if (change == nameof(FireCount))
+            {
                 fireEffect.Play(firePoint.position, firePoint.rotation);
+                if (HasInputAuthority) // 내가 쏠 때만 내 화면 흔들림
+                    CameraShake.Shake(Stats.GetStat(GunStatType.FireShake));
+            }
             else if (change == nameof(GunId))
                 ApplyGunData();
         }
