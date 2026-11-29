@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Fusion;
 using UnityEngine;
 
@@ -18,12 +19,15 @@ public class AugmentSelector : NetworkBehaviour
     [Networked] public int AugmentCount { get; private set; }        // 이번 게임에서 받은 증강 수 = 다음 랭크 순번
     [Networked, Capacity(MaxAcquired)] private NetworkArray<int> AcquiredIds => default; // 얻은 증강의 database 인덱스 (얻은 순서)
     [Networked] private int AcquiredTotal { get; set; }
+    [Networked] public int SelectedSlot { get; private set; } // 이번 선택에서 실제 적용된 슬롯 (시간 초과 랜덤 포함), 없으면 -1
 
     private Gun gun;
     private AugmentManager augmentManager; // 서버 전용: 획득한 증강의 트리거 관리
     private AugmentUI ui;
     private ChangeDetector changes;
     private readonly int[] pickBuffer = new int[ChoiceCount];
+    private int acquiredBeforeChoice; // 클라이언트 전용: 선택지를 받았을 때의 AcquiredTotal
+    private readonly List<AugmentData> grantedBuffer = new List<AugmentData>();
 
     public AugmentDatabase Database => database;
     public GunDatabase GunDatabase => gun != null ? gun.Database : null;
@@ -90,6 +94,7 @@ public class AugmentSelector : NetworkBehaviour
         for (int i = 0; i < ChoiceCount; i++)
             Choices.Set(i, pickBuffer[i]);
 
+        SelectedSlot = -1;
         IsChoosing = true;
     }
 
@@ -100,6 +105,7 @@ public class AugmentSelector : NetworkBehaviour
 
         AugmentCount = 0;
         AcquiredTotal = 0;
+        SelectedSlot = -1;
         IsChoosing = false;
         augmentManager.Clear();
         IsGunChoice = false;
@@ -178,6 +184,7 @@ public class AugmentSelector : NetworkBehaviour
         }
 
         AugmentCount++;
+        SelectedSlot = slot;
         IsChoosing = false;
     }
 
@@ -186,8 +193,35 @@ public class AugmentSelector : NetworkBehaviour
         if (ui == null) return;
 
         if (IsChoosing)
+        {
+            acquiredBeforeChoice = AcquiredTotal; // 고르는 동안엔 변하지 않음
             ui.Show(this);
+        }
         else
-            ui.Hide();
+        {
+            // 적용된 카드에 선택 연출 (내가 클릭한 게 아니어도) + 선택 시 추가로 얻은 증강 공개
+            ui.Hide(SelectedSlot, CollectGranted());
+        }
+    }
+
+    // 이번 선택으로 "추가로" 얻은 증강 (무작위 증강 효과 등)
+    // ApplyChoice에서 augmentManager.Add(OnSelect 트리거 → GrantAugment)가 먼저 기록되고,
+    // 고른 증강은 마지막에 기록되므로 [선택 전 개수, 마지막 - 1] 구간이 추가 획득분
+    private List<AugmentData> CollectGranted()
+    {
+        grantedBuffer.Clear();
+        if (SelectedSlot < 0 || IsGunChoice || database == null) return grantedBuffer;
+
+        int last = AcquiredTotal - 1;
+        if (last <= acquiredBeforeChoice) return grantedBuffer;      // 추가 획득 없음
+        if (AcquiredIds[last] != Choices[SelectedSlot]) return grantedBuffer; // 기록 한도 초과 등으로 순서를 믿을 수 없음
+
+        for (int i = acquiredBeforeChoice; i < last; i++)
+        {
+            AugmentData augment = database.Get(AcquiredIds[i]);
+            if (augment != null)
+                grantedBuffer.Add(augment);
+        }
+        return grantedBuffer;
     }
 }
