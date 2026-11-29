@@ -430,7 +430,7 @@ MonoBehaviour:
     RawGuidValue: 50aa76c010920b04ea640673c4b82cc6l
   firePoint: {fileID: 1589101494678389375}
   fireEffect:
-    sound: {fileID: 0}
+    sound: {fileID: 8300000, guid: bd0e5e66b248eed48a522956321fafe3, type: 3}
     particle: {fileID: 0}
   database: {fileID: 11400000, guid: 97aaf014d4a4e744a81ebccb40d3ed24, type: 2}
   ammoImage: {fileID: 578670483599485496}
@@ -1150,7 +1150,7 @@ MonoBehaviour:
   - {fileID: 2408537582036118711}
   wallNormalThreshold: 0.7
   jumpEffect:
-    sound: {fileID: 0}
+    sound: {fileID: 8300000, guid: bb5ed1c131cec8c4d99d8b513e3f0e5d, type: 3}
     particle: {fileID: 0}
   moveEffect:
     sound: {fileID: 0}
