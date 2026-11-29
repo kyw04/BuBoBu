@@ -27,10 +27,13 @@ public class Bullet : NetworkBehaviour, IAttacker, IPoolable
     [Networked] private float Scale { get; set; } // 총알 Size 스탯 x 쏜 플레이어의 BulletSize
     [Networked] private int SpawnTick { get; set; } // 스탯이 바뀌었을 때 남은 수명/사거리를 다시 계산하는 기준
     
+    [Networked] private Color TintColor { get; set; } // 쏜 플레이어의 팀 색 (클라이언트는 Owner를 모르므로 동기화)
+
     [Networked] public NetworkBool IsDead { get; private set; }
     [Networked] private TickTimer DeathTimer { get; set; }
     
     [SerializeField] private Animator animator;
+    [SerializeField] private SpriteRenderer[] tintRenderers; // 팀 색을 입힐 렌더러 (Tint)
     [SerializeField] private float deathDuration = 0.3f; // 터지는 애니메이션 길이
     // 바로 아래로 쏠 때의 속도 배율. 수평은 1배, 아래로 기울수록 이 값에 가까워짐 (위로 쏠 때는 1배)
     [SerializeField, UnityEngine.Range(0f, 1f)] private float downwardSpeedMultiplier = 0.75f;
@@ -47,6 +50,7 @@ public class Bullet : NetworkBehaviour, IAttacker, IPoolable
     {
         changes = GetChangeDetector(ChangeDetector.Source.SimulationState);
         ApplyScale();
+        ApplyTint(); // 풀에서 재사용돼도 이번 총알의 색으로 바로 맞춤
         spawnEffect.Play(transform.position);
     }
 
@@ -75,6 +79,8 @@ public class Bullet : NetworkBehaviour, IAttacker, IPoolable
         Owner = owner;
         Damage = owner.Damage;
         ownerBulletSize = owner.Stats.BulletSize;
+        Player.PlayerColorTag colorTag = owner.GetComponentInChildren<Player.PlayerColorTag>();
+        TintColor = colorTag != null ? colorTag.GetTeamColor(owner.Team) : Color.white;
         Direction = direction;
         ShotNumber = shotNumber;
         MagazineIndex = magazineIndex;
@@ -154,6 +160,18 @@ public class Bullet : NetworkBehaviour, IAttacker, IPoolable
         transform.localScale = baseScale * (Scale > 0f ? Scale : 1f);
     }
 
+    private void ApplyTint()
+    {
+        if (tintRenderers == null) return;
+        Color color = TintColor;
+        if (color.a <= 0f) return; // 아직 동기화 전 (기본값 0)이면 프리팹 색 유지
+        foreach (SpriteRenderer tint in tintRenderers)
+        {
+            if (tint != null)
+                tint.color = color;
+        }
+    }
+
     private TickTimer CreateTimer(float seconds)
         => TickTimer.CreateFromSeconds(runner, Mathf.Max(seconds, runner.DeltaTime));
     
@@ -188,6 +206,9 @@ public class Bullet : NetworkBehaviour, IAttacker, IPoolable
             {
                 case nameof(IsDead) when IsDead:
                     OnDeathVisual();
+                    break;
+                case nameof(TintColor):
+                    ApplyTint();
                     break;
             }
         }

@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 0e59def0870ae264fa0be8f20c5030e0
+guid: e283369446196484c8e7905466c220e6
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -2908405266681656202
-    second: bubble_pop_sheet_0
+      213: -6813879368845504486
+    second: bubble_outline_pop_sheet_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -51,7 +51,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 128
+  spritePixelsToUnits: 100
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -115,7 +115,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: bubble_pop_sheet_0
+      name: bubble_outline_pop_sheet_0
       rect:
         serializedVersion: 2
         x: 0
@@ -130,14 +130,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 67c8090c1d443a7d0800000000000000
-      internalID: -2908405266681656202
+      spriteID: a10d995c0dc3071a0800000000000000
+      internalID: -6813879368845504486
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: bubble_pop_sheet_1
+      name: bubble_outline_pop_sheet_1
       rect:
         serializedVersion: 2
         x: 128
@@ -152,14 +152,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2ef8be9afe35cc145ba99a1eee1a7a0d
-      internalID: 1041894586
+      spriteID: 3d3052fe631a96d4681d02638c3ce593
+      internalID: -190701113
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: bubble_pop_sheet_2
+      name: bubble_outline_pop_sheet_2
       rect:
         serializedVersion: 2
         x: 256
@@ -174,14 +174,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e7c47663ef0c1c045b5f975556e14c1f
-      internalID: 2023226700
+      spriteID: 2ad88c56ef9711b498034eaef2bc1ee1
+      internalID: -103714058
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: bubble_pop_sheet_3
+      name: bubble_outline_pop_sheet_3
       rect:
         serializedVersion: 2
         x: 384
@@ -196,14 +196,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5bdfa65b2579bbf45b74af9dfc9554da
-      internalID: -1781854011
+      spriteID: d7975df6f64a5db4da336ad8d029a42e
+      internalID: 974580986
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: bubble_pop_sheet_4
+      name: bubble_outline_pop_sheet_4
       rect:
         serializedVersion: 2
         x: 512
@@ -218,14 +218,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ab72f8f8b252475438eb2ddc570cf59f
-      internalID: -63060549
+      spriteID: e369dd4fd96170f42be2208fb4d4209f
+      internalID: -1225040094
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: bubble_pop_sheet_5
+      name: bubble_outline_pop_sheet_5
       rect:
         serializedVersion: 2
         x: 640
@@ -240,14 +240,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 494d392a6f73cb242a7d16db830a74eb
-      internalID: 1878044272
+      spriteID: 8df16d6f6aa5c1a4a907fc3f156a874e
+      internalID: 645515517
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: bubble_pop_sheet_6
+      name: bubble_outline_pop_sheet_6
       rect:
         serializedVersion: 2
         x: 768
@@ -262,14 +262,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 414fb8fe205f72d419a4c8f004a508ec
-      internalID: 1141217427
+      spriteID: 3ba6e29e54d501342977fcaa5d91920a
+      internalID: 1951809293
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: bubble_pop_sheet_7
+      name: bubble_outline_pop_sheet_7
       rect:
         serializedVersion: 2
         x: 896
@@ -284,8 +284,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4c8d4c7f1b31a0742a0731b3d87ca7dd
-      internalID: -143447990
+      spriteID: e43babde3cbfa204abd73612938a535b
+      internalID: 1955794614
       vertices: []
       indices: 
       edges: []
@@ -294,7 +294,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: e533a320131a407408339dec54d800e0
+    spriteID: 1cf85c0dd1631b2479e6ddf1d0ec4c57
     internalID: 0
     vertices: []
     indices: 
@@ -306,14 +306,14 @@ TextureImporter:
       - key: SpriteEditor.SliceSettings
         value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":128.0,"y":128.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      bubble_pop_sheet_0: -2908405266681656202
-      bubble_pop_sheet_1: 1041894586
-      bubble_pop_sheet_2: 2023226700
-      bubble_pop_sheet_3: -1781854011
-      bubble_pop_sheet_4: -63060549
-      bubble_pop_sheet_5: 1878044272
-      bubble_pop_sheet_6: 1141217427
-      bubble_pop_sheet_7: -143447990
+      bubble_outline_pop_sheet_0: -6813879368845504486
+      bubble_outline_pop_sheet_1: -190701113
+      bubble_outline_pop_sheet_2: -103714058
+      bubble_outline_pop_sheet_3: 974580986
+      bubble_outline_pop_sheet_4: -1225040094
+      bubble_outline_pop_sheet_5: 645515517
+      bubble_outline_pop_sheet_6: 1951809293
+      bubble_outline_pop_sheet_7: 1955794614
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

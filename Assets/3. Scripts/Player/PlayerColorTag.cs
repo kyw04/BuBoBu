@@ -12,6 +12,9 @@ namespace Player
 
         private int shownTeam = -1;
 
+        // 팀 색 (총알 등 플레이어가 만든 것도 같은 색을 쓰도록 공개)
+        public Color GetTeamColor(int team) => team == 0 ? team1Color : team2Color;
+
         public override void Spawned()
         {
             entity = GetComponentInParent<Entity>();
@@ -24,7 +27,7 @@ namespace Player
             
             shownTeam = entity.Team;
             foreach (var tintSpriteRenderer in tintSpriteRenderers)
-                tintSpriteRenderer.color = shownTeam == 0 ? team1Color : team2Color;
+                tintSpriteRenderer.color = GetTeamColor(shownTeam);
         }
     }
 }
