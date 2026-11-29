@@ -1,6 +1,15 @@
 using Fusion;
 using UnityEngine;
 
+// 총알 속성. 이 총알을 가진 사람 발밑에 같은 속성 이펙트가 표시됨 (BulletAuraDisplay)
+public enum BulletAura
+{
+    None,
+    Ice,
+    Lightning,
+    Dark
+}
+
 public class Bullet : NetworkBehaviour, IAttacker, IPoolable
 {
     [Networked] private BulletStats Stats { get; set; }
@@ -39,6 +48,15 @@ public class Bullet : NetworkBehaviour, IAttacker, IPoolable
     [SerializeField, UnityEngine.Range(0f, 1f)] private float downwardSpeedMultiplier = 0.75f;
     [SerializeField] private EffectData spawnEffect;
     [SerializeField] private EffectData deathEffect; // 피격·수명 종료 등으로 터질 때
+
+    [Header("Element")]
+    [SerializeField] private BulletAura aura = BulletAura.None;
+    [SerializeField, Min(0f)] private float slowAmount;        // 맞은 상대 이동속도 감소량 (0이면 없음)
+    [SerializeField, Min(0f)] private float slowSeconds;
+    [SerializeField, Min(0f)] private float stunSeconds;       // 맞은 상대 스턴 시간 (0이면 없음)
+    [SerializeField, Min(0f)] private float wallPierceSeconds; // 쏜 뒤 이 시간 동안 벽(Block)에 닿아도 터지지 않음
+
+    public BulletAura Aura => aura;
 
     private ChangeDetector changes;
     private NetworkRunner runner; // onBeforeSpawned 안에서는 Runner가 아직 없을 수 있어서 따로 보관
@@ -253,7 +271,8 @@ public class Bullet : NetworkBehaviour, IAttacker, IPoolable
 
         if (other.CompareTag("Block"))
         {
-            Die();
+            if (!CanPierceWall)
+                Die();
             return;
         }
         
@@ -262,6 +281,10 @@ public class Bullet : NetworkBehaviour, IAttacker, IPoolable
         {
             if (other.TryGetComponent(out Player.PlayerMovement movement) && transform.position.y < movement.Foot.position.y)
             {
+                // 스턴 중에는 거품을 밟아도 점프하지 않음 (거품도 그대로 둠)
+                if (other.TryGetComponent(out StatusEffects stepperStatus) && stepperStatus.IsStunned)
+                    return;
+
                 movement.Jump();
                 if (target is Entity stepper) // 자신이나 같은 팀 거품을 밟음 (증강 트리거용)
                     stepper.NotifyBubbleStepped(this);
@@ -275,8 +298,27 @@ public class Bullet : NetworkBehaviour, IAttacker, IPoolable
         if (Owner != null && target is Entity hitEntity)
             Owner.NotifyBulletHitting(this, hitEntity);
 
+        int hitCountBefore = target is Entity hitTarget ? hitTarget.HitCount : 0;
         target.TakeDamage(this);
+        if (target is Entity damaged && damaged.HitCount != hitCountBefore) // 무적·피격 무시 등으로 막히면 효과도 없음
+            ApplyStatusEffects(damaged);
         Die();
+    }
+
+    // 쏜 뒤 wallPierceSeconds가 지나기 전이면 벽을 뚫고 날아감
+    private bool CanPierceWall
+        => wallPierceSeconds > 0f && (Runner.Tick - SpawnTick) * Runner.DeltaTime < wallPierceSeconds;
+
+    // 서버 전용: 데미지를 받은 상대에게 감속·스턴을 걺 (그 데미지로 죽었으면 생략)
+    private void ApplyStatusEffects(Entity entity)
+    {
+        if (entity.IsDead) return;
+        if (!entity.TryGetComponent(out StatusEffects status)) return;
+
+        if (slowAmount > 0f && slowSeconds > 0f)
+            status.ApplySlow(slowAmount, slowSeconds);
+        if (stunSeconds > 0f)
+            status.ApplyStun(stunSeconds);
     }
 
     private bool IsAlly(IDamageable target)

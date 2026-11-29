@@ -34,6 +34,7 @@ namespace Player
         private PlayerInputReader inputReader;
         private PlayerAnimator animator;
         private IMoveStat stat;
+        private StatusEffects status; // 감속·스턴 (없으면 무시)
 
         private float jumpingCount = 0;
         private float[] facingTargetBaseX;
@@ -57,6 +58,7 @@ namespace Player
             inputReader = GetComponent<PlayerInputReader>();
             animator = GetComponentInChildren<PlayerAnimator>();
             stat = GetComponent<IMoveStat>();
+            status = GetComponent<StatusEffects>();
             shownJumpCount = animator.JumpCount; // 입장 시점 이전 점프는 연출하지 않음
 
             facingTargetBaseX = new float[facingTargets.Length];
@@ -69,11 +71,13 @@ namespace Player
         {
             if (!inputReader.HasInput) return;
 
-            float moveX = inputReader.Move.x;
+            bool stunned = status != null && status.IsStunned;
+            float moveX = stunned ? 0f : inputReader.Move.x; // 스턴 중에는 움직이지 못함 (중력은 그대로)
             if (IsTouchingWall(moveX))
                 moveX = 0f; // 벽 쪽으로 미는 힘이 마찰로 작용해 벽에 붙지 않도록 입력 무시
 
-            float speedDiff = moveX * stat.MoveSpeed - rb.linearVelocity.x;
+            float moveSpeed = Mathf.Max(0f, stat.MoveSpeed - (status != null ? status.CurrentSlow : 0f)); // 감속 적용
+            float speedDiff = moveX * moveSpeed - rb.linearVelocity.x;
             rb.AddForce(Vector2.right * (speedDiff * moveAcceleration), ForceMode2D.Force);
             animator.MoveSpeed = Mathf.Abs(rb.linearVelocity.x);
             
@@ -81,7 +85,7 @@ namespace Player
             if (grounded)
                 jumpingCount = 0;
 
-            if (inputReader.JumpPressed && jumpingCount < stat.JumpCount)
+            if (!stunned && inputReader.JumpPressed && jumpingCount < stat.JumpCount)
             {
                 grounded = false;
                 Jump();

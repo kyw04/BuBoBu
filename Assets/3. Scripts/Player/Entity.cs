@@ -12,7 +12,7 @@ public class Entity : NetworkBehaviour, IDamageable
     public float Damage => Stats.Damage * (EquippedGun != null ? EquippedGun.Stats.DamageMultiplier : 1f);
     [Networked] private Gun EquippedGun { get; set; }
     [Networked] public int Team { get; set; }
-    [Networked] private int HitCount { get; set; } // 피격 연출 동기화용
+    [Networked] public int HitCount { get; private set; } // 피격 연출 동기화용 (실제로 데미지를 받을 때마다 증가)
     // 마지막 피격 정보 (HitCount가 바뀔 때 함께 읽음). 쏜 사람 화면과 맞은 사람 화면만 흔들기 위해 기록
     [Networked] private PlayerRef LastAttacker { get; set; }
     [Networked] private float LastHitShake { get; set; } // 쏜 사람 총의 명중 흔들림 (쏜 사람이 나가도 값은 남음)
@@ -289,6 +289,8 @@ public class Entity : NetworkBehaviour, IDamageable
         IsDead = false;
         LastAttackTick = 0; // 새 라운드는 비전투 상태로 시작
         LastHitTick = 0;
+        if (TryGetComponent(out StatusEffects status))
+            status.Clear(); // 이전 라운드의 감속·스턴 제거
         ApplyDeadState();
     }
 

@@ -19,6 +19,7 @@ public class Gun : NetworkBehaviour
     [Networked] private Vector2 AimDirection { get; set; }
     [Networked] private int FireCount { get; set; } // 발사는 서버에서만 일어나므로 클라이언트 연출용으로 동기화
     [Networked] private int GunId { get; set; }     // 0 = 기본 총, n = database의 n-1번 총
+    [Networked] public BulletAura CurrentAura { get; private set; } // 지금 쏘는 총알의 속성 (발밑 이펙트 표시용)
 
     private ChangeDetector changes;
     private SpriteRenderer spriteRenderer;
@@ -101,13 +102,20 @@ public class Gun : NetworkBehaviour
         defaultsPrefab = prefab;
 
         BulletStats source = null;
+        BulletAura aura = BulletAura.None;
         if (prefab.IsValid)
         {
             NetworkObjectGuid guid = (System.Guid)prefab;
             NetworkObject prefabObject = Runner.Prefabs.Load(Runner.Prefabs.GetId(guid), isSynchronous: true);
             if (prefabObject != null)
+            {
                 source = prefabObject.GetComponent<BulletStats>();
+                if (prefabObject.TryGetComponent(out Bullet bullet))
+                    aura = bullet.Aura;
+            }
         }
+        if (HasStateAuthority)
+            CurrentAura = aura;
 
         if (source == null)
             Debug.LogWarning($"[Gun] 총알 프리팹({prefab})에 BulletStats가 없어 총알 스탯 기본값을 바꾸지 못했습니다.");
