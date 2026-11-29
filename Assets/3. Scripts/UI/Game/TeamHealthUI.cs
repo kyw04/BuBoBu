@@ -22,11 +22,13 @@ public class TeamHealthUI : MonoBehaviour
     [SerializeField] private GameManager game; // 같은 씬의 GameManager
     [SerializeField] private Slot[] team1Slots;
     [SerializeField] private Slot[] team2Slots;
+    [SerializeField] private AugmentTooltip augmentTooltip; // 증강/총에 마우스를 올리면 뜨는 설명창 (앞쪽 칸만)
     // 색(체력바, 총 틴트 등)은 프리팹에 정해 둔 색을 그대로 씀. 여기서는 바꾸지 않음
 
     private readonly List<Entity> team1 = new();
     private readonly List<Entity> team2 = new();
     private readonly Dictionary<Image, float> fullWidths = new(); // Sliced 체력바의 체력 100% 폭
+    private static readonly List<AugmentData> visibleAugments = new(); // 표시할 증강 (매 프레임 재사용)
 
     // 로컬 플레이어가 맨 앞, 그 외에는 입장 순서
     private static readonly System.Comparison<Entity> BySlotOrder = (a, b) =>
@@ -56,34 +58,87 @@ public class TeamHealthUI : MonoBehaviour
     }
 
     // 총 이미지(베이스 + 틴트)와 얻은 증강 아이콘. 아이콘이 없는 칸은 꺼서 빈 흰 사각형이 보이지 않게 함
-    private static void ApplyGunAndAugments(Slot slot, Entity entity)
+    // showTooltip: 앞쪽(맨 앞) 칸만 true. 뒤에 겹쳐 있는 칸은 마우스를 올려도 설명이 뜨지 않음
+    private void ApplyGunAndAugments(ref Slot slot, Entity entity, bool showTooltip)
     {
         Gun gun = entity != null ? entity.Gun : null;
         SetIcon(slot.gunImage, gun != null ? gun.BaseSprite : null);
         SetIcon(slot.gunTintImage, gun != null ? gun.TintSprite : null);
 
-        if (slot.augmentImages == null) return;
+        // 총 칸(Gun Background: 틴트 이미지의 부모)도 마우스를 올리면 총 이름/효과 표시. 기본 총(총 데이터 없음)은 표시 안 함
+        GunData gunData = showTooltip && gun != null ? gun.CurrentData : null;
+        if (slot.gunTintImage != null)
+            SetHover(slot.gunTintImage.transform.parent, gunData != null ? gunData.DisplayName : null,
+                gunData != null ? gunData.Description : null, Color.white);
 
+        if (slot.augmentImages == null || slot.augmentImages.Length == 0) return;
+
+        // 무작위 증강을 주는 증강은 표시하지 않음 (그걸로 얻은 증강만 보임)
+        visibleAugments.Clear();
         AugmentSelector selector = null;
-        if (entity != null)
-            entity.TryGetComponent(out selector);
-        int count = selector != null ? selector.AcquiredCount : 0;
+        if (entity != null && entity.TryGetComponent(out selector))
+        {
+            for (int i = 0; i < selector.AcquiredCount; i++)
+            {
+                AugmentData augment = selector.GetAcquired(i);
+                if (augment != null && !augment.HasEffect<RandomAugmentEffect>())
+                    visibleAugments.Add(augment);
+            }
+        }
 
-        // 무작위 증강을 주는 증강은 표시하지 않음 (그걸로 얻은 증강만 보임). 남은 증강을 앞 칸부터 채움
-        int acquiredIndex = 0;
+        // 칸이 모자라면 늘림 (줄이지는 않음, 남는 칸은 숨김)
+        if (visibleAugments.Count > slot.augmentImages.Length)
+            slot.augmentImages = AddAugmentSlots(slot.augmentImages, visibleAugments.Count);
+
+        // 앞 칸부터 채움
         for (int i = 0; i < slot.augmentImages.Length; i++)
         {
-            AugmentData augment = null;
-            while (augment == null && acquiredIndex < count)
-            {
-                AugmentData candidate = selector.GetAcquired(acquiredIndex++);
-                if (candidate != null && !candidate.HasEffect<RandomAugmentEffect>())
-                    augment = candidate;
-            }
-
+            AugmentData augment = i < visibleAugments.Count ? visibleAugments[i] : null;
             SetIcon(slot.augmentImages[i], augment != null ? augment.Icon : null);
             SetAugmentBackground(slot.augmentImages[i], augment != null);
+            SetAugmentHover(slot.augmentImages[i], showTooltip ? augment : null, selector);
         }
+    }
+
+    // 증강 칸(아이콘의 부모)에 표시할 증강을 넘김. 이름은 랭크 색으로
+    private void SetAugmentHover(Image icon, AugmentData augment, AugmentSelector selector)
+    {
+        if (icon == null) return;
+
+        Color nameColor = Color.white;
+        if (augment != null && selector != null && selector.Database != null
+            && selector.Database.TryGetRankSetting(augment.Rank, out AugmentRankSetting rank))
+            nameColor = rank.color;
+        SetHover(icon.transform.parent, augment != null ? augment.DisplayName : null,
+            augment != null ? augment.Description : null, nameColor);
+    }
+
+    // 칸(거품 배경)에 마우스 올림 처리를 붙이고 표시할 내용을 넘김. title이 비면 설명이 뜨지 않음
+    private void SetHover(Transform target, string title, string description, Color titleColor)
+    {
+        if (target == null) return;
+        if (!target.TryGetComponent(out AugmentSlotHover hover))
+            hover = target.gameObject.AddComponent<AugmentSlotHover>();
+        hover.Set(augmentTooltip, title, description, titleColor);
+    }
+
+    // 첫 증강 칸(Augment Background)을 복제해 needed개가 될 때까지 늘림
+    // 같은 레이아웃(Gun And Augments) 맨 뒤에 붙으므로 기존 칸 뒤로 이어짐 (2팀은 뒤집혀 있어 가운데 쪽으로)
+    private static Image[] AddAugmentSlots(Image[] icons, int needed)
+    {
+        Image templateIcon = icons[0];
+        if (templateIcon == null || templateIcon.transform.parent == null) return icons;
+
+        Transform template = templateIcon.transform.parent;
+        var result = new List<Image>(icons);
+        while (result.Count < needed)
+        {
+            GameObject clone = Instantiate(template.gameObject, template.parent);
+            clone.name = $"{template.name}_{result.Count}";
+            Transform icon = clone.transform.Find(templateIcon.name);
+            result.Add(icon != null ? icon.GetComponent<Image>() : null);
+        }
+        return result.ToArray();
     }
 
     // 증강 아이콘의 부모(Augment Background: 거품 배경 + 테두리)를 얻은 증강이 있을 때만 보이게 함
@@ -110,7 +165,7 @@ public class TeamHealthUI : MonoBehaviour
         for (int i = 0; i < slots.Length; i++)
         {
             Entity entity = i < members.Count ? members[i] : null;
-            Slot slot = slots[i];
+            ref Slot slot = ref slots[i]; // 증강 칸이 늘어나면 배열에 그대로 반영되도록 참조로
 
             if (slot.group != null)
                 slot.group.alpha = entity != null ? 1f - i * 0.75f : 0f;
@@ -121,7 +176,7 @@ public class TeamHealthUI : MonoBehaviour
             if (slot.healthBarText != null)
                 slot.healthBarText.text = entity?.Stats.Health.ToString("#");
 
-            ApplyGunAndAugments(slot, entity);
+            ApplyGunAndAugments(ref slot, entity, showTooltip: i == 0);
 
             if (slot.healthBar == null) continue;
 
