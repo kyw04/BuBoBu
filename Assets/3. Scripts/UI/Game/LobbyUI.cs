@@ -8,6 +8,7 @@ public class LobbyUI : MonoBehaviour
 {
     [SerializeField] private GameManager game; // 같은 씬의 GameManager
     [SerializeField] private GameObject panel;
+    [SerializeField] private TMP_Text roomCodeTitle; // 코드 칸 왼쪽 제목 (방장: "방 코드", 그 외: "방장")
     [SerializeField] private TMP_Text roomCodeText;
     [SerializeField] private Button toggleCodeButton; // 코드 보이기/숨기기 (기본 숨김)
     [SerializeField] private TMP_Text toggleCodeLabel;
@@ -22,6 +23,11 @@ public class LobbyUI : MonoBehaviour
     [SerializeField] private Button leaveButton;
     [SerializeField] private TMP_Text leaveButtonLabel; // 방장이면 "방 닫기"
     [SerializeField] private TMP_Text hintText;
+
+    // 버튼 글씨 앞 아이콘 (TMP 스프라이트 에셋 Lobby_Text_Icons, 각 Text에 지정)
+    private const string EyeIcon = "<sprite name=\"Eye\">";
+    private const string CopyIcon = "<sprite name=\"Copy\">";
+    private const string ExitIcon = "<sprite name=\"Exit\">";
 
     private readonly StringBuilder team1Builder = new();
     private readonly StringBuilder team2Builder = new();
@@ -48,7 +54,7 @@ public class LobbyUI : MonoBehaviour
         if (!show) return;
 
         bool isHost = game.Host == game.Runner.LocalPlayer;
-        SetText(leaveButtonLabel, isHost ? "방 닫기" : "나가기");
+        SetText(leaveButtonLabel, isHost ? ExitIcon + "방 닫기" : ExitIcon + "나가기");
         bool canStart = game.CanStart; // Players 순회 전에 계산 (공유 리스트 사용)
         int localTeam = -1;
         string hostName = string.Empty;
@@ -79,13 +85,15 @@ public class LobbyUI : MonoBehaviour
         if (isHost)
         {
             string code = showCode ? game.RoomCode : new string('*', game.RoomCode.Length);
-            SetText(roomCodeText, $"방 코드  <b>{code}</b>");
-            SetText(toggleCodeLabel, showCode ? "숨기기" : "보기");
-            SetText(copyCodeLabel, Time.unscaledTime < copiedUntil ? "복사됨!" : "복사");
+            SetText(roomCodeTitle, "방 코드");
+            SetText(roomCodeText, code);
+            SetText(toggleCodeLabel, showCode ? EyeIcon + "숨기기" : EyeIcon + "보기");
+            SetText(copyCodeLabel, Time.unscaledTime < copiedUntil ? CopyIcon + "복사됨!" : CopyIcon + "복사");
         }
         else
         {
-            SetText(roomCodeText, $"<b>{hostName}</b>의 방");
+            SetText(roomCodeTitle, "방장");
+            SetText(roomCodeText, hostName);
         }
         SetText(team1ListText, team1Builder.ToString());
         SetText(team2ListText, team2Builder.ToString());
