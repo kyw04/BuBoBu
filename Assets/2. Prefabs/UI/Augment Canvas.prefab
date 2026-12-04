@@ -67,8 +67,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\uC99D\uAC15 \uC120\uD0DD \uAE4C\uC9C0 10\uCD08 \uB0A8\uC74C"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 9c6b3c2a8df013042864c2e6f67408dc, type: 2}
-  m_sharedMaterial: {fileID: 4513238685767290504, guid: 9c6b3c2a8df013042864c2e6f67408dc, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 3a897b4b36d955f4490c97d2ccc81a50, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: cc9f96b5cba2fe54e957b44c5c139bc4, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -707,15 +707,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\uC99D\uAC15 \uC124\uBA85"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 9c6b3c2a8df013042864c2e6f67408dc, type: 2}
-  m_sharedMaterial: {fileID: 4513238685767290504, guid: 9c6b3c2a8df013042864c2e6f67408dc, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 3a897b4b36d955f4490c97d2ccc81a50, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: cc9f96b5cba2fe54e957b44c5c139bc4, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278190080
-  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -844,15 +844,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\uC99D\uAC15 \uC124\uBA85"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 9c6b3c2a8df013042864c2e6f67408dc, type: 2}
-  m_sharedMaterial: {fileID: 4513238685767290504, guid: 9c6b3c2a8df013042864c2e6f67408dc, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 3a897b4b36d955f4490c97d2ccc81a50, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: cc9f96b5cba2fe54e957b44c5c139bc4, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278190080
-  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -981,15 +981,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\uC99D\uAC15 \uC124\uBA85"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 9c6b3c2a8df013042864c2e6f67408dc, type: 2}
-  m_sharedMaterial: {fileID: 4513238685767290504, guid: 9c6b3c2a8df013042864c2e6f67408dc, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 3a897b4b36d955f4490c97d2ccc81a50, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: cc9f96b5cba2fe54e957b44c5c139bc4, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278190080
-  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
