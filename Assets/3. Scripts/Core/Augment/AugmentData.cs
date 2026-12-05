@@ -36,11 +36,15 @@ public class AugmentData : ScriptableObject
     public IReadOnlyList<IAugmentTrigger> Triggers => triggers;
     public IReadOnlyList<IAugmentCondition> Conditions => conditions;
 
-    public bool HasEffect<T>() where T : IAugmentEffect
+    // TimedEffect 안에 넣은 효과까지 찾음
+    public bool HasEffect<T>() where T : IAugmentEffect => HasEffect<T>(effects);
+
+    private static bool HasEffect<T>(IReadOnlyList<IAugmentEffect> list) where T : IAugmentEffect
     {
-        foreach (IAugmentEffect effect in effects)
+        foreach (IAugmentEffect effect in list)
         {
             if (effect is T) return true;
+            if (effect is TimedEffect timed && HasEffect<T>(timed.Effects)) return true;
         }
         return false;
     }

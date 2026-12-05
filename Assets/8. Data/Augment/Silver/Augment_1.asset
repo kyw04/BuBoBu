@@ -32,7 +32,6 @@ MonoBehaviour:
       data:
         subject: 0
         duration: 0
-        seconds: 3
         modifiers:
         - target: 0
           playerStat: 1

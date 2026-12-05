@@ -206,25 +206,25 @@ public class Entity : NetworkBehaviour, IDamageable
         RoundIgnoreHitCharges = Mathf.Max(0, RoundIgnoreHitCharges - count);
     }
 
-    // 서버 전용: 무적 추가. Timed는 이미 더 긴 무적이 남아 있으면 그대로 둠
-    public void AddInvincible(StatDuration duration, float seconds = 0f)
+    // 서버 전용: 게임/라운드 동안 무적 추가
+    public void AddInvincible(StatDuration duration)
     {
         if (!HasStateAuthority) return;
 
-        switch (duration)
-        {
-            case StatDuration.Permanent:
-                PermanentInvincible = true;
-                break;
-            case StatDuration.Round:
-                RoundInvincible = true;
-                break;
-            case StatDuration.Timed:
-                float remaining = InvincibleTimer.RemainingTime(Runner) ?? 0f;
-                if (seconds > remaining)
-                    InvincibleTimer = TickTimer.CreateFromSeconds(Runner, seconds);
-                break;
-        }
+        if (duration == StatDuration.Permanent)
+            PermanentInvincible = true;
+        else
+            RoundInvincible = true;
+    }
+
+    // 서버 전용: seconds초 동안 무적 추가. 이미 더 긴 무적이 남아 있으면 그대로 둠
+    public void AddTimedInvincible(float seconds)
+    {
+        if (!HasStateAuthority) return;
+
+        float remaining = InvincibleTimer.RemainingTime(Runner) ?? 0f;
+        if (seconds > remaining)
+            InvincibleTimer = TickTimer.CreateFromSeconds(Runner, seconds);
     }
 
     // 라운드 횟수를 먼저 쓰고, 없으면 영구 횟수를 씀
@@ -327,7 +327,7 @@ public class Entity : NetworkBehaviour, IDamageable
         if (EquippedGun != null)
         {
             EquippedGun.Stats.ResetRoundBonuses();
-            EquippedGun.ClearRoundBullet();
+            EquippedGun.ResetRoundEffects();
             if (EquippedGun.BulletStats != null) // 총알 스탯 컴포넌트가 없는 총도 있음
                 EquippedGun.BulletStats.ResetRoundBonuses();
         }

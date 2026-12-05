@@ -22,7 +22,7 @@ MonoBehaviour:
   - rid: 2170250616012013689
   - rid: 2170250774258647155
   effects:
-  - rid: 2170250616012013678
+  - rid: 2170250616012013901
   references:
     version: 2
     RefIds:
@@ -30,8 +30,7 @@ MonoBehaviour:
       type: {class: AddStatEffect, ns: , asm: Assembly-CSharp}
       data:
         subject: 0
-        duration: 2
-        seconds: 3
+        duration: 0
         modifiers:
         - target: 0
           playerStat: 4
@@ -58,10 +57,18 @@ MonoBehaviour:
       data:
         stat: 0
     - rid: 2170250774258647154
-      type: {class: OnSelectTrigger, ns: , asm: Assembly-CSharp}
-      data: 
+      type: {class: IntervalTrigger, ns: , asm: Assembly-CSharp}
+      data:
+        interval: 0.1
+        resetOnRoundStart: 1
     - rid: 2170250774258647155
       type: {class: CountCondition, ns: , asm: Assembly-CSharp}
       data:
         maxCount: 1
         resetEachRound: 1
+    - rid: 2170250616012013901
+      type: {class: TimedEffect, ns: , asm: Assembly-CSharp}
+      data:
+        seconds: 3
+        effects:
+        - rid: 2170250616012013678

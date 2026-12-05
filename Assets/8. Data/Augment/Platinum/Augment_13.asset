@@ -34,4 +34,3 @@ MonoBehaviour:
         bulletPrefab:
           RawGuidValue: 55964c189a9102747be629ac5963b9b0l
         duration: 0
-        seconds: 3

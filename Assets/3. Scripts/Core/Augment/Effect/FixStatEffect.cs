@@ -21,16 +21,21 @@ public struct StatFix
 
 // 스탯을 정한 값으로 고정. 고정된 동안에는 다른 증강이 보너스를 줘도 값이 바뀌지 않음
 // 예) 최대 탄약을 1로 고정, 이동 속도를 지금 값으로 고정
-// Timed가 같은 스탯에 겹치면 먼저 끝난 쪽이 고정을 풀어버림
+// TimedEffect로 같은 스탯에 겹쳐 걸면 먼저 끝난 쪽이 고정을 풀어버림
 [Serializable]
-public class FixStatEffect : IAugmentEffect
+public class FixStatEffect : ITimedAugmentEffect
 {
     [SerializeField] private AugmentSubject subject = AugmentSubject.Caster; // 스탯을 고정할 대상
     [SerializeField] private StatDuration duration = StatDuration.Permanent;
-    [SerializeField, Min(0.1f)] private float seconds = 3f; // duration == Timed 일 때 유지 시간
     [SerializeField] private List<StatFix> fixes = new();
 
-    public void Apply(AugmentContext context)
+    public void Apply(AugmentContext context) => Apply(context, duration, 0f);
+
+    // TimedEffect가 감쌀 때: 라운드 보너스로 넣고 seconds초 뒤에 되돌림
+    public void ApplyTimed(AugmentContext context, float seconds) => Apply(context, StatDuration.Round, seconds);
+
+    // seconds > 0이면 그 시간이 끝날 때 되돌림 (TimedEffect 전용)
+    private void Apply(AugmentContext context, StatDuration duration, float seconds)
     {
         Entity entity = context.Get(subject);
         if (entity == null) return;
@@ -41,7 +46,7 @@ public class FixStatEffect : IAugmentEffect
             SetFixed(entity, fix, roundOnly);
         AfterMaxHealthChanged(entity, maxHealthBefore);
 
-        if (duration == StatDuration.Timed)
+        if (seconds > 0f)
         {
             entity.AddTimedRevert(seconds, () =>
             {

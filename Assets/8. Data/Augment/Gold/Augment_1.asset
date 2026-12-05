@@ -23,6 +23,7 @@ MonoBehaviour:
   effects:
   - rid: 3637287043308192312
   - rid: 2170250616012013696
+  - rid: 4601542042415792336
   references:
     version: 2
     RefIds:
@@ -33,7 +34,6 @@ MonoBehaviour:
       data:
         subject: 0
         duration: 0
-        seconds: 3
         modifiers:
         - target: 0
           playerStat: 2
@@ -49,7 +49,6 @@ MonoBehaviour:
       data:
         subject: 0
         duration: 0
-        seconds: 0.1
         modifiers:
         - target: 1
           playerStat: 1
@@ -57,3 +56,15 @@ MonoBehaviour:
           bulletStat: 0
           type: 1
           value: 100
+    - rid: 4601542042415792336
+      type: {class: FixStatEffect, ns: , asm: Assembly-CSharp}
+      data:
+        subject: 0
+        duration: 0
+        fixes:
+        - target: 1
+          playerStat: 0
+          gunStat: 0
+          bulletStat: 0
+          mode: 0
+          value: 1

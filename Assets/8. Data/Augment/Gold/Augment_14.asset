@@ -21,7 +21,7 @@ MonoBehaviour:
   conditions:
   - rid: -2
   effects:
-  - rid: 3637287043308192294
+  - rid: 3637287043308192901
   references:
     version: 2
     RefIds:
@@ -34,8 +34,7 @@ MonoBehaviour:
       type: {class: AddStatEffect, ns: , asm: Assembly-CSharp}
       data:
         subject: 0
-        duration: 2
-        seconds: 2
+        duration: 0
         modifiers:
         - target: 1
           playerStat: 6
@@ -43,3 +42,9 @@ MonoBehaviour:
           bulletStat: 0
           type: 0
           value: -0.5
+    - rid: 3637287043308192901
+      type: {class: TimedEffect, ns: , asm: Assembly-CSharp}
+      data:
+        seconds: 2
+        effects:
+        - rid: 3637287043308192294

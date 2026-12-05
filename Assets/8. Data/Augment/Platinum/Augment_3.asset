@@ -18,7 +18,8 @@ MonoBehaviour:
   rank: 2
   triggers:
   - rid: 3637287043308192283
-  conditions: []
+  conditions:
+  - rid: 4601542042415792337
   effects:
   - rid: 3637287043308192284
   - rid: 2170250616012013712
@@ -33,7 +34,6 @@ MonoBehaviour:
         type: 1
         value: 100
         duration: 0
-        seconds: 0.1
     - rid: 3637287043308192283
       type: {class: OnSelectTrigger, ns: , asm: Assembly-CSharp}
       data: 
@@ -42,7 +42,6 @@ MonoBehaviour:
       data:
         subject: 0
         duration: 0
-        seconds: 3
         modifiers:
         - target: 0
           playerStat: 1
@@ -56,3 +55,8 @@ MonoBehaviour:
           bulletStat: 0
           type: 1
           value: -20
+    - rid: 4601542042415792337
+      type: {class: CountCondition, ns: , asm: Assembly-CSharp}
+      data:
+        maxCount: 1
+        resetEachRound: 0

@@ -63,6 +63,21 @@ public class Gun : NetworkBehaviour
     private NetworkPrefabRef roundBullet;     // 이번 라운드/시간 한정 (permanentBullet보다 우선)
     private NetworkPrefabRef defaultsPrefab;  // BulletStats 기본값을 맞춰 둔 총알 프리팹
 
+    // 서버 전용: 탄약 소모 없음 (InfiniteAmmoEffect)
+    private bool permanentInfiniteAmmo; // 게임이 끝날 때까지
+    private int roundInfiniteAmmo;      // 이번 라운드/시간 한정. 겹쳐 걸린 수만큼 쌓임
+    public bool HasInfiniteAmmo => permanentInfiniteAmmo || roundInfiniteAmmo > 0;
+
+    // 서버 전용: 탄약 소모 없음 효과 추가. roundOnly면 라운드가 바뀔 때 풀림
+    public void AddInfiniteAmmo(bool roundOnly)
+    {
+        if (roundOnly) roundInfiniteAmmo++;
+        else permanentInfiniteAmmo = true;
+    }
+
+    // 서버 전용: 시간 한정 탄약 소모 없음 하나를 풀음
+    public void RemoveRoundInfiniteAmmo() => roundInfiniteAmmo = Mathf.Max(0, roundInfiniteAmmo - 1);
+
     public NetworkPrefabRef CurrentBulletPrefab
         => roundBullet.IsValid ? roundBullet : permanentBullet.IsValid ? permanentBullet : bulletPrefab;
 
@@ -83,11 +98,20 @@ public class Gun : NetworkBehaviour
         RefreshBulletDefaults();
     }
 
-    // 서버 전용: 증강으로 바꾼 총알을 모두 되돌림 (새 게임 시작 전)
+    // 서버 전용: 라운드/시간 한정 효과를 모두 되돌림 (라운드 시작 시)
+    public void ResetRoundEffects()
+    {
+        ClearRoundBullet();
+        roundInfiniteAmmo = 0;
+    }
+
+    // 서버 전용: 증강으로 바꾼 총알과 탄약 소모 없음 효과를 모두 되돌림 (새 게임 시작 전)
     public void ResetBullet()
     {
         permanentBullet = default;
         roundBullet = default;
+        permanentInfiniteAmmo = false;
+        roundInfiniteAmmo = 0;
         RefreshBulletDefaults();
     }
 
@@ -230,7 +254,7 @@ public class Gun : NetworkBehaviour
 
         FireCount++;
         if (owner != null) owner.MarkCombat(CombatType.Attack); // 맞추지 않아도 사격하면 전투 중으로 봄
-        if (--Ammo <= 0)
+        if (!HasInfiniteAmmo && --Ammo <= 0)
             Reload();
     }
 

@@ -37,4 +37,3 @@ MonoBehaviour:
         count: 5
         maxCharges: 5
         duration: 0
-        seconds: 0.1

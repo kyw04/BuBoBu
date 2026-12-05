@@ -11,16 +11,21 @@ public enum SizeTarget
 // 플레이어나 총알의 크기를 바꿈. 크기는 배율이라 기본 1
 // Percent: 50 = 1.5배, -50 = 0.5배 / Flat: 0.5 = 기본 크기에 +0.5배
 [Serializable]
-public class SizeEffect : IAugmentEffect
+public class SizeEffect : ITimedAugmentEffect
 {
     [SerializeField] private AugmentSubject subject = AugmentSubject.Caster; // 크기를 바꿀 플레이어 (TriggerBullet이면 사용 안 함)
     [SerializeField] private SizeTarget target = SizeTarget.Player;
     [SerializeField] private ModifierType type = ModifierType.Percent;
     [SerializeField] private float value = 50f;
     [SerializeField] private StatDuration duration = StatDuration.Permanent; // TriggerBullet이면 총알이 사라질 때까지
-    [SerializeField, Min(0.1f)] private float seconds = 3f; // duration == Timed 일 때 유지 시간
 
-    public void Apply(AugmentContext context)
+    public void Apply(AugmentContext context) => Apply(context, duration, 0f);
+
+    // TimedEffect가 감쌀 때: 라운드 보너스로 넣고 seconds초 뒤에 되돌림
+    public void ApplyTimed(AugmentContext context, float seconds) => Apply(context, StatDuration.Round, seconds);
+
+    // seconds > 0이면 그 시간이 끝날 때 되돌림 (TimedEffect 전용)
+    private void Apply(AugmentContext context, StatDuration duration, float seconds)
     {
         if (target == SizeTarget.TriggerBullet)
         {
@@ -36,19 +41,19 @@ public class SizeEffect : IAugmentEffect
         if (entity == null) return;
 
         PlayerStatType stat = target == SizeTarget.Player ? PlayerStatType.Size : PlayerStatType.BulletSize;
-        AddSize(entity.Stats, stat, value);
+        AddSize(entity.Stats, stat, value, duration);
 
         // 시간이 끝나면 같은 양을 반대로 적용해서 되돌림
-        if (duration == StatDuration.Timed)
-            entity.AddTimedRevert(seconds, () => AddSize(entity.Stats, stat, -value));
+        if (seconds > 0f)
+            entity.AddTimedRevert(seconds, () => AddSize(entity.Stats, stat, -value, duration));
     }
 
-    private void AddSize(PlayerStats stats, PlayerStatType stat, float amount)
+    private void AddSize(PlayerStats stats, PlayerStatType stat, float amount, StatDuration duration)
     {
         bool flat = type == ModifierType.Flat;
         if (!flat) amount /= 100f;
 
-        // 라운드/시간 효과는 라운드 보너스에 넣어서 라운드가 바뀌면 함께 초기화되게 함
+        // 라운드/시간(TimedEffect) 효과는 라운드 보너스에 넣어서 라운드가 바뀌면 함께 초기화되게 함
         if (duration == StatDuration.Permanent)
         {
             if (flat) stats.AddBonusStat(stat, amount);
