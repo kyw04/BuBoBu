@@ -161,6 +161,7 @@ public class GameManager : NetworkBehaviour
                 {
                     Phase = GamePhase.Playing;
                     PhaseTimer = TickTimer.CreateFromSeconds(Runner, roundTimeLimit);
+                    NotifyRoundStarted();
                 }
                 break;
 
@@ -276,6 +277,20 @@ public class GameManager : NetworkBehaviour
         {
             entity.ResetRoundStats(); // 부활 전에 초기화해야 원래 최대 체력으로 채워짐
             entity.Revive(GetSpawnPosition(entity.Team, teamIndex[entity.Team]++));
+        }
+    }
+
+    // 라운드 시작 트리거 발동. 효과가 증강을 더 주는 등 플레이어 목록을 다시 읽을 수 있어서 복사해서 돎
+    private void NotifyRoundStarted()
+    {
+        Entity[] entities = new Entity[Players.Count];
+        for (int i = 0; i < entities.Length; i++)
+            entities[i] = Players[i];
+
+        foreach (Entity entity in entities)
+        {
+            if (entity != null && !entity.IsDead)
+                entity.NotifyRoundStarted();
         }
     }
 
