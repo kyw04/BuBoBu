@@ -1198,7 +1198,7 @@ MonoBehaviour:
   - {fileID: 2408537582036118711}
   wallNormalThreshold: 0.7
   jumpEffect:
-    sound: {fileID: 8300000, guid: bb5ed1c131cec8c4d99d8b513e3f0e5d, type: 3}
+    sound: {fileID: 8300000, guid: addc4723fd0bf0f4daadd6f18dde4ef5, type: 3}
     particle: {fileID: 0}
   moveEffect:
     sound: {fileID: 0}
