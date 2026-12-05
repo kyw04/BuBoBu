@@ -19,25 +19,25 @@ MonoBehaviour:
   triggers:
   - rid: 2170250774258647170
   conditions:
-  - rid: -2
+  - rid: 3625346138894762109
   effects:
-  - rid: 2170250774258647901
+  - rid: 2170250774258647167
   references:
     version: 2
     RefIds:
-    - rid: -2
-      type: {class: , ns: , asm: }
     - rid: 2170250774258647167
-      type: {class: InfiniteAmmoEffect, ns: , asm: Assembly-CSharp}
+      type: {class: AddAmmoEffect, ns: , asm: Assembly-CSharp}
       data:
         subject: 0
-        duration: 0
+        type: 1
+        value: 100
+        allowOverMax: 0
+        cancelReload: 1
     - rid: 2170250774258647170
       type: {class: OnReloadCompleteTrigger, ns: , asm: Assembly-CSharp}
       data: 
-    - rid: 2170250774258647901
-      type: {class: TimedEffect, ns: , asm: Assembly-CSharp}
+    - rid: 3625346138894762109
+      type: {class: CountCondition, ns: , asm: Assembly-CSharp}
       data:
-        seconds: 1
-        effects:
-        - rid: 2170250774258647167
+        maxCount: 1
+        resetEachRound: 0
