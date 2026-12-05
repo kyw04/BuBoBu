@@ -21,7 +21,7 @@ MonoBehaviour:
   conditions:
   - rid: -2
   effects:
-  - rid: 3625346138894762086
+  - rid: 3625346138894762901
   references:
     version: 2
     RefIds:
@@ -31,10 +31,13 @@ MonoBehaviour:
       type: {class: OnReloadCompleteTrigger, ns: , asm: Assembly-CSharp}
       data: 
     - rid: 3625346138894762086
-      type: {class: IgnoreHitEffect, ns: , asm: Assembly-CSharp}
+      type: {class: InvincibleEffect, ns: , asm: Assembly-CSharp}
       data:
         subject: 0
-        count: 9999
-        maxCharges: 9999
-        duration: 2
-        seconds: 3
+        duration: 1
+    - rid: 3625346138894762901
+      type: {class: TimedEffect, ns: , asm: Assembly-CSharp}
+      data:
+        seconds: 0.5
+        effects:
+        - rid: 3625346138894762086

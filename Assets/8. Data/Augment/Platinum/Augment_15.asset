@@ -20,8 +20,9 @@ MonoBehaviour:
   - rid: 3625346138894762103
   conditions:
   - rid: 3625346138894762093
+  - rid: 3625346138894762902
   effects:
-  - rid: 3625346138894762098
+  - rid: 3625346138894762901
   references:
     version: 2
     RefIds:
@@ -45,10 +46,20 @@ MonoBehaviour:
       type: {class: InvincibleEffect, ns: , asm: Assembly-CSharp}
       data:
         subject: 0
-        duration: 2
-        seconds: 5
+        duration: 1
     - rid: 3625346138894762103
       type: {class: IntervalTrigger, ns: , asm: Assembly-CSharp}
       data:
         interval: 1
         resetOnRoundStart: 1
+    - rid: 3625346138894762901
+      type: {class: TimedEffect, ns: , asm: Assembly-CSharp}
+      data:
+        seconds: 5
+        effects:
+        - rid: 3625346138894762098
+    - rid: 3625346138894762902
+      type: {class: CountCondition, ns: , asm: Assembly-CSharp}
+      data:
+        maxCount: 1
+        resetEachRound: 1
