@@ -7099,7 +7099,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 57.5, y: 18.8}
+  m_Size: {x: 57.5, y: 19}
   m_EdgeRadius: 0
 --- !u!1 &4544443678276496907
 GameObject:
@@ -7144,7 +7144,7 @@ GameObject:
   - component: {fileID: 1573818290738669751}
   - component: {fileID: 2749459009987683222}
   m_Layer: 8
-  m_Name: Stage_0 3
+  m_Name: Stage_3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

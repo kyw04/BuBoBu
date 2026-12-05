@@ -213,7 +213,7 @@ Camera:
   far clip plane: 1000
   field of view: 40
   orthographic: 1
-  orthographic size: 7
+  orthographic size: 8
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -674,7 +674,7 @@ MonoBehaviour:
     CustomLookAtTarget: 0
   Lens:
     FieldOfView: 40
-    OrthographicSize: 7
+    OrthographicSize: 8
     NearClipPlane: 0.3
     FarClipPlane: 1000
     Dutch: 0
@@ -948,8 +948,8 @@ MonoBehaviour:
   messageUI: {fileID: 421455710}
   augmentDatabase: {fileID: 11400000, guid: 2907192a1ac86ba44a5459e5995785d0, type: 2}
   maps:
-  - {fileID: 2749459009987683222, guid: 8c5dca12d5e1c19408f42e0f8f78162e, type: 3}
   - {fileID: 2749459009987683222, guid: d43d0aeb56c36194687d86bab49c6cf2, type: 3}
+  - {fileID: 2749459009987683222, guid: 8c5dca12d5e1c19408f42e0f8f78162e, type: 3}
   - {fileID: 2749459009987683222, guid: ff6dfd7c86d348e4caaaf3a84f44e227, type: 3}
   - {fileID: 2749459009987683222, guid: 57f89994967fe9f4a9bba6cb50e8f61a, type: 3}
   mapRoot: {fileID: 38013076}

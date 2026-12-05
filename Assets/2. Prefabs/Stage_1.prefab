@@ -8295,7 +8295,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
+  m_Offset: {x: 0, y: -0.5}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -8305,7 +8305,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 36, y: 21}
+  m_Size: {x: 34, y: 19}
   m_EdgeRadius: 0
 --- !u!1 &2657372844923439412
 GameObject:
@@ -8408,7 +8408,7 @@ GameObject:
   - component: {fileID: 1573818290738669751}
   - component: {fileID: 2749459009987683222}
   m_Layer: 8
-  m_Name: Stage_0 1
+  m_Name: Stage_1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
