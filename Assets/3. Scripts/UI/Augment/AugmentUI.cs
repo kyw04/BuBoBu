@@ -9,6 +9,7 @@ public class AugmentUI : MonoBehaviour
     [SerializeField] private GameManager game;
     [SerializeField] private GameObject panel;
     [SerializeField] private AugmentButton[] buttons;
+    [SerializeField] private Image timeFill;
     [SerializeField] private TMP_Text timeText;
     [SerializeField] private Sprite gunFrame; // 총 선택 카드 배경 프레임
     [SerializeField] private float inputBlockDuration = 1f; // 패널이 뜬 직후 오클릭 방지
@@ -20,6 +21,10 @@ public class AugmentUI : MonoBehaviour
     private bool resultReceived;   // 서버의 선택 결과(Hide)를 받았는지
     private bool selectedAnimDone; // 선택 카드 연출이 끝났는지
     private AugmentDatabase database; // 추가 획득 증강 카드의 랭크 프레임용
+    private float phaseDuration; // 이번 증강 선택 단계의 전체 시간 (처음 본 남은 시간)
+    private bool fillInitialized;
+    private float fillFullWidth;
+    private Vector2 fillOffsetMax;
 
     private void Awake()
     {
@@ -39,9 +44,40 @@ public class AugmentUI : MonoBehaviour
 
         bool playing = game != null && game.Object && game.Object.IsValid && game.Phase == GamePhase.AugmentSelect;
         if (!playing)
+        {
+            phaseDuration = 0f;
             return;
-        
-        timeText.text = $"증강 선택까지 {Mathf.CeilToInt(game.RemainingTime)}초 남음";
+        }
+
+        float remaining = game.RemainingTime;
+        phaseDuration = Mathf.Max(phaseDuration, remaining);
+
+        timeText.text = $"증강 선택까지 {Mathf.CeilToInt(remaining)}초 남음";
+
+        if (timeFill != null)
+            SetTimeFill(phaseDuration > 0f ? Mathf.Clamp01(remaining / phaseDuration) : 0f);
+    }
+
+    // Sliced 이미지는 폭을 줄여서 표시 (둥근 양 끝이 찌그러지지 않음). 왼쪽 끝은 고정, 오른쪽에서 왼쪽으로 줄어듦
+    // 그 밖의 이미지는 fillAmount 사용
+    private void SetTimeFill(float ratio)
+    {
+        if (timeFill.type != Image.Type.Sliced)
+        {
+            timeFill.fillAmount = ratio;
+            return;
+        }
+
+        RectTransform rect = timeFill.rectTransform;
+        if (!fillInitialized)
+        {
+            fillInitialized = true;
+            fillFullWidth = rect.rect.width;
+            fillOffsetMax = rect.offsetMax;
+        }
+
+        timeFill.enabled = ratio > 0f;
+        rect.offsetMax = new Vector2(fillOffsetMax.x - fillFullWidth * (1f - ratio), fillOffsetMax.y);
     }
 
     public void Show(AugmentSelector target)
