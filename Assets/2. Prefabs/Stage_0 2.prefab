@@ -8341,6 +8341,64 @@ Transform:
   m_Children: []
   m_Father: {fileID: 875686055342890633}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &4702773298341732411
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1564984879700802464}
+  - component: {fileID: 335891182795924438}
+  m_Layer: 0
+  m_Name: Clouds
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1564984879700802464
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4702773298341732411}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 875686055342890633}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &335891182795924438
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4702773298341732411}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3485c8f632e43854c9db502b2a3f9341, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CloudLayer
+  sprites:
+  - {fileID: 21300000, guid: da2e20bf48b285c4fa0df865963c4c95, type: 3}
+  - {fileID: 21300000, guid: ab77550a1731bc84c9e7a26e4aee22c9, type: 3}
+  - {fileID: 21300000, guid: 62f02d2e238c0a342a129cc8615ea27b, type: 3}
+  count: 6
+  scaleRange: {x: 2, y: 3.5}
+  color: {r: 1, g: 1, b: 1, a: 1}
+  direction: 1
+  speedRange: {x: 0.3, y: 0.8}
+  smallerIsSlower: 1
+  areaCenter: {x: 0, y: 5.5}
+  areaSize: {x: 40, y: 7}
+  sortingLayerName: Default
+  sortingOrder: -10
 --- !u!1 &4843125855736530462
 GameObject:
   m_ObjectHideFlags: 0
@@ -8375,6 +8433,7 @@ Transform:
   - {fileID: 1321625936099176740}
   - {fileID: 5723506102023142545}
   - {fileID: 833610412110810007}
+  - {fileID: 1564984879700802464}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!156049354 &1573818290738669751
