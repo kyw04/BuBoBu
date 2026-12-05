@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56e15c4bf8ae1b64492fb85bb005c2b0, type: 3}
+  m_Name: Augment_12
+  m_EditorClassIdentifier: Assembly-CSharp::AugmentData
+  displayName: "\uACE812"
+  description: "\uC7A5\uC804\uD558\uACE0 0.5\uCD08 \uAC04 \uBB34\uC801\uC774 \uB429\uB2C8\uB2E4"
+  icon: {fileID: 21300000, guid: 775b755d5d441fc4483a4456c34db51f, type: 3}
+  rank: 1
+  triggers:
+  - rid: 3625346138894762082
+  conditions:
+  - rid: -2
+  effects:
+  - rid: 3625346138894762086
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 3625346138894762082
+      type: {class: OnReloadCompleteTrigger, ns: , asm: Assembly-CSharp}
+      data: 
+    - rid: 3625346138894762086
+      type: {class: IgnoreHitEffect, ns: , asm: Assembly-CSharp}
+      data:
+        subject: 0
+        count: 9999
+        maxCharges: 9999
+        duration: 2
+        seconds: 3
