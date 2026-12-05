@@ -17,19 +17,13 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: 963eb4fe6382a6a44b8263fff104d44d, type: 3}
   rank: 0
   triggers:
-  - rid: 2170250774258647158
-  conditions:
-  - rid: -2
+  - rid: 9111076839045988486
+  conditions: []
   effects:
   - rid: 2170250774258647164
   references:
     version: 2
     RefIds:
-    - rid: -2
-      type: {class: , ns: , asm: }
-    - rid: 2170250774258647158
-      type: {class: OnSelectTrigger, ns: , asm: Assembly-CSharp}
-      data: 
     - rid: 2170250774258647164
       type: {class: IgnoreHitEffect, ns: , asm: Assembly-CSharp}
       data:
@@ -37,3 +31,7 @@ MonoBehaviour:
         count: 5
         maxCharges: 5
         duration: 0
+    - rid: 9111076839045988486
+      type: {class: OnRoundStartTrigger, ns: , asm: Assembly-CSharp}
+      data:
+        everyRound: 1
