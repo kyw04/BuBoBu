@@ -51,6 +51,7 @@ public class GameManager : NetworkBehaviour
     [Networked] public int MapIndex { get; private set; } // 현재 맵 (maps 인덱스). 서버만 정함
 
     private StageMap currentMap;
+    public StageMap CurrentMap => currentMap; // 지금 생성된 맵 (서버/클라이언트 각자)
     private int loadedMapIndex = -1;
 
     private readonly List<Entity> players = new();
