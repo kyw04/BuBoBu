@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56e15c4bf8ae1b64492fb85bb005c2b0, type: 3}
   m_Name: Augment_12
   m_EditorClassIdentifier: Assembly-CSharp::AugmentData
-  displayName: "\uACE812"
+  displayName: "\uBB34\uC801 \uC7AC\uC7A5\uC804"
   description: "\uC7A5\uC804\uD558\uACE0 0.5\uCD08 \uAC04 \uBB34\uC801\uC774 \uB429\uB2C8\uB2E4"
   icon: {fileID: 21300000, guid: 775b755d5d441fc4483a4456c34db51f, type: 3}
   rank: 1

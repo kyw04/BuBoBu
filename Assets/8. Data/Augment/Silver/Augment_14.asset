@@ -12,63 +12,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56e15c4bf8ae1b64492fb85bb005c2b0, type: 3}
   m_Name: Augment_14
   m_EditorClassIdentifier: Assembly-CSharp::AugmentData
-  displayName: "\uC2E414"
-  description: "\uCCB4\uB825\uC774 30% \uBC11\uC73C\uB85C \uB5A8\uC5B4\uC9C0\uBA74 3\uCD08\uAC04 \uC774\uB3D9\uC18D\uB3C4\uAC00(5) \uC99D\uAC00\uD569\uB2C8\uB2E4 (1\uD68C)"
-  icon: {fileID: 21300000, guid: 7b18b7f1e17adf94eb4f55b9de564192, type: 3}
+  displayName: "\uC7A5\uC804 \uD0C4\uCC3D"
+  description: "\uC7A5\uC804\uD55C \uD6C4 1\uCD08 \uB3D9\uC548 \uD0C4\uC57D\uC18C\uBAA8\uAC00 \uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4"
+  icon: {fileID: 21300000, guid: 63c8fb5d9d0c980459ea5b55a6f3098d, type: 3}
   rank: 0
   triggers:
-  - rid: 2170250774258647154
-  conditions:
-  - rid: 2170250616012013689
-  - rid: 2170250774258647155
+  - rid: 2170250774258647170
+  conditions: []
   effects:
-  - rid: 2170250616012013901
+  - rid: 4601542042415792339
   references:
     version: 2
     RefIds:
-    - rid: 2170250616012013678
-      type: {class: AddStatEffect, ns: , asm: Assembly-CSharp}
-      data:
-        subject: 0
-        duration: 0
-        modifiers:
-        - target: 0
-          playerStat: 4
-          gunStat: 0
-          bulletStat: 0
-          type: 0
-          value: 5
-    - rid: 2170250616012013689
-      type: {class: CompareCondition, ns: , asm: Assembly-CSharp}
-      data:
-        subject: 0
-        value:
-          rid: 2170250616012013690
-        divideBy:
-          rid: 2170250616012013691
-        compare: 0
-        threshold: 30
-    - rid: 2170250616012013690
-      type: {class: PlayerStatValue, ns: , asm: Assembly-CSharp}
-      data:
-        stat: 0
-    - rid: 2170250616012013691
-      type: {class: PlayerStatValue, ns: , asm: Assembly-CSharp}
-      data:
-        stat: 0
-    - rid: 2170250774258647154
-      type: {class: IntervalTrigger, ns: , asm: Assembly-CSharp}
-      data:
-        interval: 0.1
-        resetOnRoundStart: 1
-    - rid: 2170250774258647155
-      type: {class: CountCondition, ns: , asm: Assembly-CSharp}
-      data:
-        maxCount: 1
-        resetEachRound: 1
-    - rid: 2170250616012013901
+    - rid: 2170250774258647170
+      type: {class: OnReloadCompleteTrigger, ns: , asm: Assembly-CSharp}
+      data: 
+    - rid: 4601542042415792339
       type: {class: TimedEffect, ns: , asm: Assembly-CSharp}
       data:
-        seconds: 3
+        seconds: 1
         effects:
-        - rid: 2170250616012013678
+        - rid: 4601542042415792340
+    - rid: 4601542042415792340
+      type: {class: InfiniteAmmoEffect, ns: , asm: Assembly-CSharp}
+      data:
+        subject: 0
+        duration: 1
