@@ -13,6 +13,11 @@ public class Gun : NetworkBehaviour
     [SerializeField] private GunDatabase database;  // 총 증강으로 바꿀 수 있는 총 목록
     [SerializeField] private Image ammoImage;
 
+    [Header("장전 완료 연출")]
+    [SerializeField] private float readyPopDuration = 0.25f; // 커졌다 작아지는 데 걸리는 시간
+    [SerializeField] private float readyPopScale = 1.4f;     // 가장 커질 때 배율
+    [SerializeField] private Color readyFlashColor = Color.white; // 반짝일 때 색
+
     [Networked] private int Ammo { get; set; }
     [Networked] private TickTimer CooldownTimer { get; set; }
     [Networked] private TickTimer ReloadTimer { get; set; }
@@ -27,6 +32,10 @@ public class Gun : NetworkBehaviour
     [SerializeField] private SpriteRenderer tintRenderer; // 팀 색이 입혀지는 총 부분 (Gun Tint)
     private Sprite defaultTintSprite;
 
+    // 장전 완료 연출 (클라이언트 화면용)
+    private Vector3 ammoBaseScale;
+    private Color ammoBaseColor;
+
     public GunDatabase Database => database;
     public GunData CurrentData => database != null ? database.Get(GunId - 1) : null;
     // 지금 총 모양 (베이스 + 팀 색 틴트). 총 데이터에 없으면 기본 총 모양
@@ -40,6 +49,8 @@ public class Gun : NetworkBehaviour
     public int MaxAmmo => (int)Stats.GetStat(GunStatType.Ammo);
     public int CurrentAmmo => Ammo;
     public bool IsReloading => ReloadTimer.IsRunning;
+    // 지금 바로 쏠 수 있는지 (Fire의 조건과 같음)
+    public bool CanFire => !IsReloading && Ammo > 0 && CooldownTimer.ExpiredOrNotRunning(Runner);
 
     public float AmmoFill
     {
@@ -47,9 +58,11 @@ public class Gun : NetworkBehaviour
         {
             if (IsReloading)
             {
+                // 마지막 반짝임 시간 전에 다 차도록, 장전 시간에서 반짝임 시간을 뺀 동안 채움
                 float total = Stats.GetStat(GunStatType.ReloadTime);
-                float remaining = ReloadTimer.RemainingTime(Runner) ?? 0f;
-                return total > 0f ? 1f - remaining / total : 1f;
+                float fillTime = total - Mathf.Min(readyPopDuration, total);
+                float remaining = (ReloadTimer.RemainingTime(Runner) ?? 0f) - (total - fillTime);
+                return fillTime > 0f ? Mathf.Clamp01(1f - remaining / fillTime) : 1f;
             }
             return MaxAmmo > 0 ? (float)Ammo / MaxAmmo : 0f;
         }
@@ -155,6 +168,11 @@ public class Gun : NetworkBehaviour
             defaultSprite = spriteRenderer.sprite;
         if (tintRenderer != null)
             defaultTintSprite = tintRenderer.sprite;
+        if (ammoImage != null)
+        {
+            ammoBaseScale = ammoImage.rectTransform.localScale;
+            ammoBaseColor = ammoImage.color;
+        }
     }
 
     public override void Spawned()
@@ -188,8 +206,8 @@ public class Gun : NetworkBehaviour
     {
         ApplyAim();
         ammoImage.fillAmount = AmmoFill;
-        
-        
+        UpdateReadyPop();
+
         foreach (var change in changes.DetectChanges(this))
         {
             if (change == nameof(FireCount))
@@ -201,6 +219,55 @@ public class Gun : NetworkBehaviour
             else if (change == nameof(GunId))
                 ApplyGunData();
         }
+    }
+
+    // 다음 공격까지 기다리는 시간(연사 쿨타임/장전)의 마지막 부분에 총알 표시가 반짝이며 커졌다 작아짐
+    // 반짝임이 끝나는 순간이 곧 다시 쏠 수 있게 되는 순간
+    private void UpdateReadyPop()
+    {
+        float wave = 0f;
+        if (TryGetFireWait(out float remaining, out float total) && remaining > 0f)
+        {
+            // 기다리는 시간이 연출 시간보다 짧으면 기다리는 시간 전체를 연출로 씀
+            float duration = Mathf.Min(readyPopDuration, total);
+            if (duration > 0f && remaining <= duration)
+            {
+                float t = 1f - remaining / duration;
+                wave = Mathf.Sin(t * Mathf.PI); // 0 → 1 → 0
+            }
+        }
+
+        ammoImage.rectTransform.localScale = ammoBaseScale * Mathf.Lerp(1f, readyPopScale, wave);
+        ammoImage.color = Color.Lerp(ammoBaseColor, readyFlashColor, wave);
+    }
+
+    // 다시 쏠 수 있을 때까지 남은 시간과 전체 대기 시간. 장전 중이면 장전, 아니면 연사 쿨타임 기준
+    // 탄약이 없는데 장전 중도 아니면 언제 쏠 수 있을지 모르므로 false
+    private bool TryGetFireWait(out float remaining, out float total)
+    {
+        remaining = 0f;
+        total = 0f;
+        if (IsReloading)
+        {
+            remaining = ReloadTimer.RemainingTime(Runner) ?? 0f;
+            total = Stats.GetStat(GunStatType.ReloadTime);
+        }
+        else if (Ammo > 0 && CooldownTimer.IsRunning)
+        {
+            remaining = CooldownTimer.RemainingTime(Runner) ?? 0f;
+            total = Stats.GetStat(GunStatType.FireSpeed);
+        }
+        else
+            return false;
+
+        // 장전과 쿨타임이 겹치면 더 늦게 끝나는 쪽까지 기다려야 쏠 수 있음
+        float cooldown = CooldownTimer.RemainingTime(Runner) ?? 0f;
+        if (IsReloading && cooldown > remaining)
+        {
+            remaining = cooldown;
+            total = Stats.GetStat(GunStatType.FireSpeed);
+        }
+        return true;
     }
 
     // 서버 전용: database의 index번 총으로 교체. -1이면 기본 총
@@ -228,7 +295,7 @@ public class Gun : NetworkBehaviour
 
     public void Fire()
     {
-        if (IsReloading || Ammo <= 0 || !CooldownTimer.ExpiredOrNotRunning(Runner))
+        if (!CanFire)
             return;
 
         CooldownTimer = TickTimer.CreateFromSeconds(Runner, Stats.GetStat(GunStatType.FireSpeed));
