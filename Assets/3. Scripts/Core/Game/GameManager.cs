@@ -68,6 +68,7 @@ public class GameManager : NetworkBehaviour
     private bool closing;
     private TickTimer closeTimer;
     private bool shuttingDown;
+    private bool roundPrepared; // 서버 전용: 다음 라운드를 증강 선택 전에 미리 맞춰 뒀는지
 
     public float RoundTimeLimit { get => roundTimeLimit; private set => roundTimeLimit = value; }
     public bool CanAct => !WaitingReconnect && Phase is GamePhase.Lobby or GamePhase.Playing;
@@ -361,6 +362,7 @@ public class GameManager : NetworkBehaviour
     // 서버 전용: 게임 시작 시 모든 플레이어가 증강을 하나 고르고, 다 고르면(또는 시간 초과) 1라운드 시작
     private void OfferStartAugments()
     {
+        PrepareRound(); // 1라운드 맵/위치/체력으로 미리 맞춰 두고 고름
         bool gunChoice = IsLastAugment(0);
         foreach (Entity entity in Players)
         {
@@ -381,6 +383,18 @@ public class GameManager : NetworkBehaviour
         Round++;
         Phase = GamePhase.RoundStart;
         PhaseTimer = TickTimer.CreateFromSeconds(Runner, roundStartDelay);
+
+        // 증강 선택을 거쳐 왔으면 그때 이미 맞춰 둠 (다시 하면 선택 중에 얻은 라운드 보너스가 지워짐)
+        // 무승부로 바로 재시작하는 경우만 여기서 맞춤
+        if (!roundPrepared)
+            PrepareRound();
+        roundPrepared = false;
+    }
+
+    // 서버 전용: 다음 라운드 시작 직전 상태로 맞춤 (남은 총알 제거, 맵 교체, 라운드 보너스 초기화, 전원 부활해서 체력 가득·스폰 위치로)
+    // 라운드가 끝나 증강 선택에 들어갈 때 미리 불러서, 고르는 동안 다음 라운드 모습이 보이게 함
+    private void PrepareRound()
+    {
         ClearBullets();
         ChangeMap(StageMap.RollIndex(maps?.Length ?? 0, MapIndex)); // 부활 전에 맵 교체
 
@@ -390,6 +404,7 @@ public class GameManager : NetworkBehaviour
             entity.ResetRoundStats(); // 부활 전에 초기화해야 원래 최대 체력으로 채워짐
             entity.Revive(GetSpawnPosition(entity.Team, teamIndex[entity.Team]++));
         }
+        roundPrepared = true;
     }
 
     // 라운드 시작 트리거 발동. 효과가 증강을 더 주는 등 플레이어 목록을 다시 읽을 수 있어서 복사해서 돎
@@ -474,6 +489,8 @@ public class GameManager : NetworkBehaviour
             return;
         }
 
+        PrepareRound(); // 증강을 고르기 전에 다음 라운드 시작 직전 상태로 (고른 증강은 그 위에 적용됨)
+
         // 두 팀 모두 증강을 받음. 진 팀은 미리 뽑아 둔 패배 횟수별 랭크(골드 이상), 이긴 팀은 그 바로 아래 단계
         // 어느 팀이 N번째로 지든 같은 랭크가 나오고, 진 팀이 총을 고르는 라운드에도 이긴 팀은 같은 규칙으로 받음
         int loser = 1 - winner;
@@ -502,6 +519,7 @@ public class GameManager : NetworkBehaviour
         LastRoundWinner = -1;
         LastRoundTimeout = false;
         EndedByLeave = false;
+        roundPrepared = false;
         ChangeMap(0); // 로비는 0번 맵
 
         var teamIndex = new int[TeamCount];
