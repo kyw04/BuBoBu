@@ -155,7 +155,7 @@ public class Gun : NetworkBehaviour
             CurrentAura = aura;
 
         if (source == null)
-            Debug.LogWarning($"[Gun] 총알 프리팹({prefab})에 BulletStats가 없어 총알 스탯 기본값을 바꾸지 못했습니다.");
+            Debug.LogWarning($"[Gun] Bullet prefab ({prefab}) has no BulletStats, so its default bullet stats could not be changed.");
         BulletStats.UseDefaultsOf(source);
     }
     

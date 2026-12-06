@@ -118,7 +118,7 @@ public class GameManager : NetworkBehaviour
         if (maps == null || MapIndex < 0 || MapIndex >= maps.Length || maps[MapIndex] == null)
         {
             if (maps != null && maps.Length > 0)
-                Debug.LogWarning($"[GameManager] 맵 인덱스 {MapIndex}에 해당하는 맵이 없습니다.");
+                Debug.LogWarning($"[GameManager] No map found for map index {MapIndex}.");
             return;
         }
 
@@ -238,7 +238,7 @@ public class GameManager : NetworkBehaviour
     {
         if (augmentDatabase == null)
         {
-            Debug.LogWarning("[GameManager] augmentDatabase가 지정되지 않아 증강 랭크를 뽑지 못했습니다.");
+            Debug.LogWarning("[GameManager] augmentDatabase is not assigned, so no augment rank could be rolled.");
             return;
         }
 

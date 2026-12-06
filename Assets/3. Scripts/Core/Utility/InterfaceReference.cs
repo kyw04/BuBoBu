@@ -24,7 +24,7 @@ public class InterfaceReference<T> where T : class
         set
         {
             if (value != null && value is not Object)
-                throw new ArgumentException($"{typeof(T).Name}은(는) UnityEngine.Object여야 직렬화할 수 있습니다.");
+                throw new ArgumentException($"{typeof(T).Name} must be a UnityEngine.Object to be serialized.");
             target = value as Object;
         }
     }

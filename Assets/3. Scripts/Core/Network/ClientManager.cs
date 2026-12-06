@@ -102,7 +102,7 @@ namespace PangPangShotNetwork
             }
             else
             {
-                Debug.LogError($"로비 접속 실패: {result.ShutdownReason}");
+                Debug.LogError($"Failed to connect to lobby: {result.ShutdownReason}");
             }
 
             if (lobby != null)
@@ -136,7 +136,7 @@ namespace PangPangShotNetwork
                 return; // 서버가 게임 씬을 로드하면 이 메뉴는 사라짐
             }
 
-            Debug.LogError($"접속 실패: {result.ShutdownReason}");
+            Debug.LogError($"Failed to connect: {result.ShutdownReason}");
             if (runner != null)
                 Destroy(runner.gameObject);
             runner = null;
