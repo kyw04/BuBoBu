@@ -21,7 +21,9 @@ namespace Player
         // maxFallSpeed * Runner.DeltaTime must stay below groundCheckRadius to avoid tunneling through the ground on landing.
         [SerializeField, Min(0f)] private float maxFallSpeed = 8f;
         [SerializeField] private Transform[] facingTargets;
-        [SerializeField, Range(0f, 1f)] private float wallNormalThreshold = 0.7f;
+        // 몸 옆을 검사해 벽을 판정할 때 발에서 이만큼 위부터 봄. 이보다 낮은 턱(타일 이음새 등)은 벽으로 보지 않고 넘어감
+        [SerializeField, Min(0f)] private float wallStepTolerance = 0.15f;
+        [SerializeField, Min(0.01f)] private float wallCheckDistance = 0.05f; // 몸 옆으로 검사하는 두께
 
         [Header("Ground Tiles")]
         [SerializeField] private TileBase waterTile; // 밟으면 미끄러짐
@@ -46,8 +48,7 @@ namespace Player
         // 이번 공중에서 쓴 점프 횟수. 클라이언트가 다시 계산(resimulation)할 때 함께 되돌려지도록 네트워크 상태로 둠
         [Networked] private int JumpingCount { get; set; }
         private float[] facingTargetBaseX;
-        private readonly ContactPoint2D[] wallContacts = new ContactPoint2D[8];
-        private ContactFilter2D wallContactFilter;
+        private CapsuleCollider2D bodyCollider;
         private int shownJumpCount;
         private float moveEffectTimer;
         private readonly Collider2D[] groundHits = new Collider2D[4];
@@ -55,7 +56,7 @@ namespace Player
         private readonly Bullet[] steppedBubbles = new Bullet[8];
         private ContactFilter2D bubbleFilter;
         private Entity entity;
-        private PhysicsMaterial2D slipperyMaterial; // 물 위에서 쓰는 마찰 0 재질
+        private PhysicsMaterial2D slipperyMaterial; // 물 위·공중에서 쓰는 마찰 0 재질
         private PhysicsMaterial2D defaultMaterial;
 
         private enum GroundTile { None, Water, Cloud }
@@ -70,7 +71,7 @@ namespace Player
         {
             rb = GetComponent<Rigidbody2D>();
             rb.gravityScale = gravity / Physics2D.gravity.y;
-            wallContactFilter = new ContactFilter2D { useLayerMask = true, layerMask = groundLayer };
+            bodyCollider = GetComponent<CapsuleCollider2D>();
             defaultMaterial = rb.sharedMaterial;
             slipperyMaterial = new PhysicsMaterial2D("Slippery") { friction = 0f, bounciness = 0f };
             bubbleFilter = new ContactFilter2D { useTriggers = true }; // 거품(총알)은 트리거
@@ -93,17 +94,24 @@ namespace Player
             if (!inputReader.HasInput) return;
 
             bool stunned = status != null && status.IsStunned;
-            float moveX = stunned ? 0f : inputReader.Move.x; // 스턴 중에는 움직이지 못함 (중력은 그대로)
-            if (IsTouchingWall(moveX))
-                moveX = 0f; // 벽 쪽으로 미는 힘이 마찰로 작용해 벽에 붙지 않도록 입력 무시
-
             bool grounded = IsOnGround;
+            float moveX = stunned ? 0f : inputReader.Move.x; // 스턴 중에는 움직이지 못함 (중력은 그대로)
+            float wallSide = 0f; // 막고 있는 벽의 방향 (오른쪽 1, 왼쪽 -1, 없으면 0)
+            if (IsBlockedBySide(moveX))
+            {
+                wallSide = Mathf.Sign(moveX);
+                moveX = 0f; // 벽 쪽으로 미는 힘이 마찰로 작용해 벽에 붙거나 모서리를 타고 오르지 않도록 입력 무시
+            }
+
             GroundTile groundTile = grounded ? GetGroundTile() : GroundTile.None;
             bool onWater = groundTile == GroundTile.Water;
-            ApplySlippery(onWater);
+            ApplySlippery(onWater || !grounded); // 공중에서는 마찰 0: 벽·모서리에 마찰로 붙어 체공하지 않도록. 땅에서는 기본 마찰로 멈춤
 
             float moveSpeed = Mathf.Max(0f, stat.MoveSpeed - (status != null ? status.CurrentSlow : 0f)); // 감속 적용
             float speedDiff = moveX * moveSpeed - rb.linearVelocity.x;
+            // 벽에서 미끄러져 떨어지는 중에 감속 힘이 다시 벽 쪽으로 밀어 모서리에 붙지 않도록, 벽 쪽 힘은 주지 않음
+            if (speedDiff * wallSide > 0f)
+                speedDiff = 0f;
             float acceleration = onWater ? moveAcceleration * waterAccelerationMultiplier : moveAcceleration; // 물 위에서는 천천히 붙고 천천히 멈춤
             rb.AddForce(Vector2.right * (speedDiff * acceleration), ForceMode2D.Force);
             animator.MoveSpeed = Mathf.Abs(rb.linearVelocity.x);
@@ -140,19 +148,22 @@ namespace Player
             ApplyFacing();
         }
 
-        private bool IsTouchingWall(float moveX)
+        // 이동 방향 몸 옆(발보다 조금 위 ~ 머리)에 지형이 있으면 벽으로 봄.
+        // 접촉 노멀로 판정하면 둥근 캡슐 아래쪽이 타일 모서리에 닿을 때 노멀이 비스듬해서 벽으로 안 잡히고,
+        // 그대로 밀면 모서리를 타고 오르거나 마찰로 붙어 공중에 멈춤
+        private bool IsBlockedBySide(float moveX)
         {
-            if (moveX == 0f) return false;
+            if (moveX == 0f || bodyCollider == null) return false;
 
-            int count = rb.GetContacts(wallContactFilter, wallContacts);
-            for (int i = 0; i < count; i++)
-            {
-                Vector2 normal = wallContacts[i].normal;
-                // 노멀이 거의 수평이고 입력 방향과 반대면 그 방향의 벽에 닿아 있는 것
-                if (Mathf.Abs(normal.x) > wallNormalThreshold && normal.x * moveX < 0f)
-                    return true;
-            }
-            return false;
+            // 다시 계산(resimulation) 중에는 콜라이더 bounds가 갱신되지 않았을 수 있어 rb 위치로 계산
+            Vector2 center = rb.position + bodyCollider.offset;
+            Vector2 half = bodyCollider.size * 0.5f;
+            float bottom = center.y - half.y + wallStepTolerance;
+            float top = center.y + half.y;
+            float side = Mathf.Sign(moveX);
+            Vector2 boxCenter = new Vector2(center.x + side * (half.x + wallCheckDistance * 0.5f), (bottom + top) * 0.5f);
+            Vector2 boxSize = new Vector2(wallCheckDistance, top - bottom);
+            return Runner.GetPhysicsScene2D().OverlapBox(boxCenter, boxSize, 0f, groundLayer);
         }
 
         public void Jump() => Jump(1f);
@@ -226,7 +237,7 @@ namespace Player
             return GroundTile.None;
         }
 
-        // 물 위에서는 마찰을 없애 미끄러지게 함
+        // 물 위와 공중에서는 마찰을 없앰
         private void ApplySlippery(bool slippery)
         {
             PhysicsMaterial2D material = slippery ? slipperyMaterial : defaultMaterial;
