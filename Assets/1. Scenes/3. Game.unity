@@ -1158,7 +1158,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -190}
+  m_AnchoredPosition: {x: 0, y: -480}
   m_SizeDelta: {x: 400, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1508028444
@@ -1200,7 +1200,7 @@ MonoBehaviour:
   roundTimeLimit: 99
   augmentTimeLimit: 15
   startAugmentTimeLimit: 15
-  gameOverDuration: 5
+  gameOverDuration: 12
   emptyRoomTimeout: 30
   closeDelay: 1
   reconnectWaitTime: 30
@@ -1692,6 +1692,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 549652334423946997, guid: 4f8f6eead6567ae409f7ea9db099caff, type: 3}
+      propertyPath: game
+      value: 
+      objectReference: {fileID: 1508028445}
+    - target: {fileID: 1242350184456727280, guid: 4f8f6eead6567ae409f7ea9db099caff, type: 3}
+      propertyPath: game
+      value: 
+      objectReference: {fileID: 1508028445}
+    - target: {fileID: 1484495661623099206, guid: 4f8f6eead6567ae409f7ea9db099caff, type: 3}
+      propertyPath: game
+      value: 
+      objectReference: {fileID: 1508028445}
     - target: {fileID: 2944434614037057886, guid: 4f8f6eead6567ae409f7ea9db099caff, type: 3}
       propertyPath: game
       value: 
@@ -1712,6 +1724,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Message Canvas
       objectReference: {fileID: 0}
+    - target: {fileID: 5705497203314625874, guid: 4f8f6eead6567ae409f7ea9db099caff, type: 3}
+      propertyPath: game
+      value: 
+      objectReference: {fileID: 1508028445}
     - target: {fileID: 6461953832495554353, guid: 4f8f6eead6567ae409f7ea9db099caff, type: 3}
       propertyPath: m_Pivot.x
       value: 0

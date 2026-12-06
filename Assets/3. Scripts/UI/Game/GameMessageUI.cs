@@ -15,6 +15,7 @@ public class GameMessageUI : MonoBehaviour
     [SerializeField] private Button endWaitButton;  // 나간 플레이어를 기다리는 중에 방장에게만 보이는 "바로 끝내기"
     [SerializeField] private TMP_Text spectatorText; // 게임 중에 들어와 관전 중일 때 표시
     [SerializeField] private Button returnLobbyButton; // 게임 종료 화면에서 방장에게만 보이는 "대기실로 돌아가기"
+    [SerializeField] private RoundResultBannerUI resultBanner; // 승리/패배 배너가 떠 있는 동안 안내 패널을 미룸 (없어도 됨)
 
     private Coroutine statusCoroutine;
 
@@ -31,7 +32,7 @@ public class GameMessageUI : MonoBehaviour
         if (game == null || !game.Object || !game.Object.IsValid) return;
 
         string message = GetMessage(game);
-        bool showPanel = message != null;
+        bool showPanel = message != null && (resultBanner == null || !resultBanner.IsPlaying);
         if (messagePanel != null && messagePanel.activeSelf != showPanel)
             messagePanel.SetActive(showPanel);
         if (showPanel && messageText != null)
@@ -93,9 +94,7 @@ public class GameMessageUI : MonoBehaviour
                 $"게임 시작!\n<size=70%>모두 증강 선택 중...  {Mathf.CeilToInt(game.RemainingTime)}</size>",
             GamePhase.AugmentSelect =>
                 $"{timeout}{winner} 라운드 승리!\n<size=70%>모두 증강 선택 중...  {Mathf.CeilToInt(game.RemainingTime)}</size>",
-            GamePhase.RoundStart when game.LastRoundTimeout && game.LastRoundWinner < 0 =>
-                $"시간 종료! 무승부\n<size=70%>라운드 {game.Round}  {Mathf.CeilToInt(game.RemainingTime)}</size>",
-            GamePhase.RoundStart => $"라운드 {game.Round}  {Mathf.CeilToInt(game.RemainingTime)}",
+            // 라운드 시작 카운트다운은 RoundCountdownUI가 따로 보여줌
             GamePhase.GameOver when game.EndedByLeave =>
                 $"플레이어가 나가서 게임이 종료됐습니다\n<size=70%>{winner} 승리 · {Mathf.CeilToInt(game.RemainingTime)}초 후 대기실로 돌아갑니다</size>",
             GamePhase.GameOver =>

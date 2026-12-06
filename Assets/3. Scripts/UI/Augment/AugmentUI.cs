@@ -15,7 +15,12 @@ public class AugmentUI : MonoBehaviour
     [SerializeField] private float inputBlockDuration = 1f; // 패널이 뜬 직후 오클릭 방지
 
     private AugmentSelector selector;
+    private AugmentSelector pendingTarget; // 배너가 사라지길 기다리는 선택지
+    private int pendingFrame;              // 기다리기 시작한 프레임 (네트워크 갱신과 배너 시작 순서에 상관없이 배너가 먼저 뜨도록 2프레임은 기다림)
     private float shownTime;
+
+    // 선택 창이 떠 있는지 (선택 후 카드 연출 중 포함). 상단 증강 칸 획득 연출은 창이 닫힌 뒤에 나옴
+    public bool IsOpen => panel != null && panel.activeSelf;
     private bool outroPlaying;
     private int outroSlot = -1; // 선택 연출 중인 카드
     private bool resultReceived;   // 서버의 선택 결과(Hide)를 받았는지
@@ -39,6 +44,12 @@ public class AugmentUI : MonoBehaviour
 
     private void Update()
     {
+        if (pendingTarget != null && Time.frameCount - pendingFrame >= 2 && !RoundResultBannerUI.AnyPlaying)
+        {
+            if (pendingTarget.IsChoosing) ShowNow(pendingTarget);
+            else pendingTarget = null; // 기다리는 사이 시간 초과 등으로 이미 선택이 끝남
+        }
+
         if (timeText == null)
             return;
 
@@ -80,8 +91,22 @@ public class AugmentUI : MonoBehaviour
         rect.offsetMax = new Vector2(fillOffsetMax.x - fillFullWidth * (1f - ratio), fillOffsetMax.y);
     }
 
+    // 라운드 승리/패배 배너가 떠 있으면 사라진 뒤에 창을 띄움 (이미 열려 있는 창을 갱신할 때는 바로)
+    // 배너는 라운드가 끝난 프레임의 Update에서 시작되므로, 새로 여는 창은 항상 다음 Update까지 미뤄서 확인함
     public void Show(AugmentSelector target)
     {
+        if (!panel.activeSelf)
+        {
+            if (pendingTarget == null) pendingFrame = Time.frameCount;
+            pendingTarget = target;
+            return;
+        }
+        ShowNow(target);
+    }
+
+    private void ShowNow(AugmentSelector target)
+    {
+        pendingTarget = null;
         // 선택 연출 도중 새 선택지가 오면 연출을 끊고 바로 보여줌
         StopOutro();
         selector = target;
@@ -156,6 +181,7 @@ public class AugmentUI : MonoBehaviour
     public void Hide(int selectedSlot, IReadOnlyList<AugmentData> granted)
     {
         selector = null;
+        pendingTarget = null;
 
         if (!panel.activeSelf)
         {

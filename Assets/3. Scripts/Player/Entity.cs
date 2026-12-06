@@ -23,6 +23,10 @@ public class Entity : NetworkBehaviour, IDamageable
     [Networked] public int IgnoreHitCharges { get; private set; }      // 피격 무시 횟수 (게임이 끝날 때까지 유지)
     [Networked] public int RoundIgnoreHitCharges { get; private set; } // 이번 라운드만 유지되는 피격 무시 횟수 (먼저 소모)
     public int TotalIgnoreHitCharges => IgnoreHitCharges + RoundIgnoreHitCharges;
+    [Networked] public int BlockCount { get; private set; }  // 피격 무시로 막은 횟수 (막을 때마다 증가, 방어막 깨짐 연출 동기화용)
+    [Networked] public int ReviveCount { get; private set; } // 부활(체력 가득·위치 이동)할 때마다 증가. 이때 체력이 차는 건 회복 연출을 하지 않음
+    [Networked] public int Kills { get; private set; }       // 이번 게임 처치 수 (결과 화면용, 대기실로 돌아가면 초기화)
+    [Networked] public float DamageDealt { get; private set; } // 이번 게임 상대에게 준 피해 (실제로 깎인 체력만)
     [Networked] private NetworkBool PermanentInvincible { get; set; } // 게임이 끝날 때까지 무적
     [Networked] private NetworkBool RoundInvincible { get; set; }     // 이번 라운드 동안 무적
     [Networked] private TickTimer InvincibleTimer { get; set; }       // N초 무적
@@ -30,6 +34,23 @@ public class Entity : NetworkBehaviour, IDamageable
 
     [SerializeField] private EffectData hitEffect; // 플레이어 피격
     [SerializeField] private HitFlash hitFlash;    // 피격 시 하얗게 번쩍임
+    [SerializeField] private EffectData deathEffect; // 라운드 중 쓰러질 때 (모든 화면)
+    [SerializeField] private EffectData healEffect;  // 라운드 중 체력이 회복될 때 (모든 화면)
+    [SerializeField] private float killShake = 0.6f; // 내가 처치했거나 쓰러졌을 때 화면 흔들림 세기
+    [SerializeField] private BubbleBurst deathBurst;      // 쓰러질 때 팀 색 거품으로 터지며 사라짐 (모든 화면)
+    [SerializeField] private EffectData appearEffect;    // 라운드 시작 때 캐릭터가 나타나는 순간 (모든 화면)
+    [SerializeField] private float appearDuration = 0.45f; // 라운드 시작 때 0에서 튀어나오며 커지는 시간
+
+    // 모든 클라이언트: 연출용 알림 (UI가 구독). 로컬에서 Render 중에 불림
+    public static event Action<Entity, PlayerRef> DiedVisual;  // 라운드 중 쓰러짐 (처치한 플레이어, 모르면 None)
+    public static event Action<Entity, float> HealedVisual;    // 라운드 중 체력 회복 (회복량)
+    public static event Action<Entity, PlayerRef> HitVisual;   // 피격 (공격한 플레이어, 모르면 None)
+    public event Action<Entity> BlockedVisual;                 // 피격 무시(방어막)로 공격을 막음
+
+    private float lastRenderHealth;    // 회복 감지용: 지난 Render의 체력
+    private bool lastRenderDead = true; // 지난 Render에 죽어 있었는지 (처음엔 비교하지 않음)
+    private int lastRenderRound = -1;   // 등장 연출용: 지난 Render의 라운드 번호
+    private float appearElapsed = float.MaxValue; // 등장 연출이 시작된 뒤 지난 시간 (연출 중이 아니면 큰 값)
 
     private Rigidbody2D rb;
     private Vector3 baseScale; // 크기 배율 1일 때의 크기
@@ -124,14 +145,67 @@ public class Entity : NetworkBehaviour, IDamageable
 
     public override void Render()
     {
-        ApplySize(); // 크기 스탯은 동기화되므로 모든 클라이언트에서 같은 크기로 보임
+        UpdateAppear();
+        ApplySize(AppearScale()); // 크기 스탯은 동기화되므로 모든 클라이언트에서 같은 크기로 보임
+        bool deadChanged = false, hit = false, revived = false;
         foreach (var change in changes.DetectChanges(this))
         {
+            if (change == nameof(ReviveCount))
+                revived = true;
             if (change == nameof(IsDead))
+            {
+                deadChanged = true;
                 ApplyDeadState();
+            }
             else if (change == nameof(HitCount))
+            {
+                hit = true;
                 OnHitVisual();
+            }
+            else if (change == nameof(BlockCount))
+            {
+                BlockedVisual?.Invoke(this);
+            }
         }
+
+        bool inMatchPlay = Game != null && Game.Phase is GamePhase.Playing or GamePhase.AugmentSelect;
+        if (deadChanged && IsDead && inMatchPlay)
+            OnDeathVisual(hit ? LastAttacker : PlayerRef.None); // 같은 틱에 맞았으면 그 공격자가 처치
+
+        // 회복: 살아 있는 채로 체력이 늘었을 때만 (부활/라운드 리셋은 제외)
+        float health = Stats.Health;
+        if (!IsDead && !lastRenderDead && !revived && inMatchPlay && health > lastRenderHealth + 0.01f)
+            OnHealVisual(health - lastRenderHealth);
+        lastRenderHealth = health;
+        lastRenderDead = IsDead;
+    }
+
+    // 팀 색 (PlayerColorTag 설정). 없으면 흰색
+    public Color TeamColor
+    {
+        get
+        {
+            var colorTag = GetComponentInChildren<Player.PlayerColorTag>();
+            return colorTag != null ? colorTag.GetTeamColor(Team) : Color.white;
+        }
+    }
+
+    private void OnDeathVisual(PlayerRef killer)
+    {
+        deathEffect.Play(transform.position);
+        deathBurst?.Play(transform.position, TeamColor, Mathf.Max(0.5f, Stats.Size));
+
+        PlayerRef local = Runner.LocalPlayer;
+        if (local != PlayerRef.None && (local == Object.InputAuthority || local == killer))
+            CameraShake.Shake(killShake);
+
+        DiedVisual?.Invoke(this, killer);
+    }
+
+    private void OnHealVisual(float amount)
+    {
+        healEffect.Play(transform.position);
+        HealedVisual?.Invoke(this, amount);
     }
 
     // 방어력을 비율로 적용: 받는 데미지 = 데미지 × 100 / (100 + 방어력)
@@ -151,6 +225,8 @@ public class Entity : NetworkBehaviour, IDamageable
         bool involved = local != PlayerRef.None && (local == Object.InputAuthority || local == LastAttacker);
         if (involved)
             CameraShake.Shake(LastHitShake);
+
+        HitVisual?.Invoke(this, LastAttacker);
     }
 
     public void ChangeGun(Gun newGun)
@@ -166,13 +242,20 @@ public class Entity : NetworkBehaviour, IDamageable
 
         if (TryConsumeIgnoreHit())
         {
+            BlockCount++;
             HitIgnored?.Invoke(attacker.Owner);
             return;
         }
 
         float damage = Mathf.Max(attacker.Damage * DefenseMultiplier(Stats.Defense), 0f);
+        float healthBefore = Mathf.Max(Stats.Health, 0f);
         Stats.AddBonusStat(PlayerStatType.Health, -damage);
         Entity owner = attacker.Owner;
+        if (owner != null && owner != this)
+        {
+            owner.DamageDealt += Mathf.Min(damage, healthBefore); // 남은 체력보다 많이 들어간 부분은 빼고 셈
+            if (Stats.Health <= 0f) owner.Kills++;
+        }
         LastAttacker = owner != null && owner.Object != null ? owner.Object.InputAuthority : PlayerRef.None;
         LastHitShake = owner != null && owner.Gun != null ? owner.Gun.Stats.GetStat(GunStatType.HitShake) : 0f;
         HitCount++;
@@ -289,6 +372,7 @@ public class Entity : NetworkBehaviour, IDamageable
             transform.position = position;
 
         IsDead = false;
+        ReviveCount++;
         LastAttackTick = 0; // 새 라운드는 비전투 상태로 시작
         LastHitTick = 0;
         if (TryGetComponent(out StatusEffects status))
@@ -341,6 +425,8 @@ public class Entity : NetworkBehaviour, IDamageable
         if (!HasStateAuthority) return;
 
         timedReverts.Clear();
+        Kills = 0;
+        DamageDealt = 0f;
         IgnoreHitCharges = 0;
         RoundIgnoreHitCharges = 0;
         PermanentInvincible = false;
@@ -356,9 +442,41 @@ public class Entity : NetworkBehaviour, IDamageable
         }
     }
 
-    private void ApplySize()
+    // visualScale: 화면 연출용 추가 배율 (등장 연출). 시뮬레이션(충돌 판정)에서는 항상 1
+    private void ApplySize(float visualScale = 1f)
     {
-        transform.localScale = baseScale * Mathf.Max(0.1f, Stats.Size);
+        transform.localScale = baseScale * (Mathf.Max(0.1f, Stats.Size) * visualScale);
+    }
+
+    // 새 라운드가 시작되면(부활해서 카운트다운 중) 0에서 튀어나오며 나타남
+    private void UpdateAppear()
+    {
+        if (Game == null) return;
+
+        int round = Game.Round;
+        if (round != lastRenderRound)
+        {
+            bool first = lastRenderRound < 0;
+            lastRenderRound = round;
+            if (!first && Game.Phase == GamePhase.RoundStart && !IsDead)
+            {
+                appearElapsed = 0f;
+                appearEffect.Play(transform.position);
+            }
+        }
+        if (appearElapsed < appearDuration)
+            appearElapsed += Time.deltaTime;
+    }
+
+    private float AppearScale()
+    {
+        if (appearElapsed >= appearDuration || appearDuration <= 0f) return 1f;
+
+        // OutBack: 살짝 넘치게 커졌다가 제자리로
+        float t = appearElapsed / appearDuration;
+        const float c1 = 2.2f, c3 = c1 + 1f;
+        float u = t - 1f;
+        return Mathf.Max(0.01f, 1f + c3 * u * u * u + c1 * u * u); // 0 크기는 렌더러 경고가 날 수 있어 아주 작게
     }
 
     private void ApplyDeadState()
