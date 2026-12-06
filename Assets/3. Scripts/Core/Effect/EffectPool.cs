@@ -55,13 +55,32 @@ public class EffectPool : MonoBehaviour
         particle.Play(true);
     }
 
+    // 내 화면 가장자리에서 이 비율만큼 바깥까지는 화면 안으로 봄 (가장자리에 걸친 캐릭터의 소리가 끊기지 않게)
+    private const float ScreenMargin = 0.05f;
+
+    // 내 화면(메인 카메라)에 보이는 곳에서 난 소리만 재생. 화면 밖에서 난 소리는 들리지 않음
     public void PlaySound(AudioClip clip, Vector3 position)
     {
+        if (!IsOnScreen(position)) return;
+
         AudioSource source = soundPool.Get();
         source.transform.position = position;
         source.clip = clip;
         source.Play();
         StartCoroutine(ReleaseSoundAfter(source, clip.length));
+    }
+
+    private static Camera cachedCamera;
+
+    private static bool IsOnScreen(Vector3 position)
+    {
+        if (cachedCamera == null || !cachedCamera.isActiveAndEnabled) cachedCamera = Camera.main;
+        if (cachedCamera == null) return true; // 카메라가 없으면 거르지 않음
+
+        Vector3 viewport = cachedCamera.WorldToViewportPoint(position);
+        return viewport.z >= 0f
+               && viewport.x >= -ScreenMargin && viewport.x <= 1f + ScreenMargin
+               && viewport.y >= -ScreenMargin && viewport.y <= 1f + ScreenMargin;
     }
 
     private System.Collections.IEnumerator ReleaseSoundAfter(AudioSource source, float delay)
