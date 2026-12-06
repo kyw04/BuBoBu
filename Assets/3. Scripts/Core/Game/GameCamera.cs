@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using Unity.Cinemachine;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 // 시네머신 카메라가 내 플레이어를 따라가게 하고, 맵마다 정한 범위(StageMap.CameraBounds) 밖은 보이지 않게 함
 // 실제 추적은 PositionComposer, 범위 제한은 Confiner2D가 하고, 이 컴포넌트는 따라갈 대상과 범위만 바꿔 줌
@@ -32,17 +34,59 @@ public class GameCamera : MonoBehaviour
     }
 
     // 내 플레이어를 따라감. 죽어 있어도 그 자리를 보다가 부활하면 다시 따라감 (같은 오브젝트라 대상은 그대로)
+    // 내 캐릭터가 없으면(게임 중에 들어와 관전) 살아 있는 플레이어를 따라가고, 클릭하면 다음 플레이어로 바꿈
     private void UpdateTarget()
     {
-        if (cinemachineCamera == null || cinemachineCamera.Target.TrackingTarget != null) return;
+        if (cinemachineCamera == null) return;
 
-        foreach (Entity entity in game.Players)
+        Transform current = cinemachineCamera.Target.TrackingTarget;
+        Entity local = game.LocalPlayer;
+        if (local != null)
         {
-            if (entity != null && entity.Object && entity.Object.IsValid && entity.Object.HasInputAuthority)
+            if (current != local.transform)
+                cinemachineCamera.Target.TrackingTarget = local.transform;
+            return;
+        }
+
+        bool next = Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
+        if (!next && IsWatchable(current)) return;
+
+        Transform target = FindNextSpectateTarget(current);
+        if (target != null)
+            cinemachineCamera.Target.TrackingTarget = target;
+    }
+
+    private static bool IsWatchable(Transform target)
+    {
+        if (target == null || !target.TryGetComponent(out Entity entity)) return false;
+        return entity.Object && entity.Object.IsValid && !entity.IsDead;
+    }
+
+    // current 다음 순서의 살아 있는 플레이어 (없으면 죽은 플레이어라도)
+    private Transform FindNextSpectateTarget(Transform current)
+    {
+        IReadOnlyList<Entity> players = game.Players;
+        int count = players.Count;
+        if (count == 0) return null;
+
+        int start = 0;
+        for (int i = 0; i < count; i++)
+        {
+            if (players[i] != null && players[i].transform == current)
             {
-                cinemachineCamera.Target.TrackingTarget = entity.transform;
-                return;
+                start = i + 1;
+                break;
             }
         }
+
+        Transform fallback = null;
+        for (int n = 0; n < count; n++)
+        {
+            Entity entity = players[(start + n) % count];
+            if (entity == null || !entity.Object || !entity.Object.IsValid) continue;
+            if (!entity.IsDead) return entity.transform;
+            if (fallback == null) fallback = entity.transform;
+        }
+        return fallback;
     }
 }

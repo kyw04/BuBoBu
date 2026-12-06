@@ -161,7 +161,7 @@ public class Entity : NetworkBehaviour, IDamageable
     public void TakeDamage(IAttacker attacker)
     {
         if (IsDead) return;
-        if (Game != null && Game.Phase != GamePhase.Playing) return; // 로비 등 라운드 밖에서는 무적
+        if (Game != null && (Game.Phase != GamePhase.Playing || Game.WaitingReconnect)) return; // 로비 등 라운드 밖이나 나간 플레이어를 기다리는 동안은 무적
         if (IsInvincible) return; // 무적 효과 중에는 피격 무시 횟수도 쓰지 않음
 
         if (TryConsumeIgnoreHit())

@@ -247,6 +247,11 @@ public class Bullet : NetworkBehaviour, IAttacker, IPoolable
             return;
         }
 
+        // 나간 플레이어를 기다리는 동안(게임 일시 정지)에는 총알도 멈춤
+        GameManager game = GameManager.Get(Runner);
+        if (game != null && game.WaitingReconnect)
+            return;
+
         if (LifeTimer.Expired(Runner))
         {
             Die();

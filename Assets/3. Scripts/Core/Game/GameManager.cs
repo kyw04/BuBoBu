@@ -35,6 +35,7 @@ public class GameManager : NetworkBehaviour
     [SerializeField] private float gameOverDuration = 5f;
     [SerializeField] private float emptyRoomTimeout = 30f; // 방을 만든 사람이 안 들어오면 방(러너) 종료
     [SerializeField] private float closeDelay = 1f;         // 방 닫힘 알림(RPC)이 클라이언트에 도착할 여유
+    [SerializeField] private float reconnectWaitTime = 30f; // 게임 중에 나간 플레이어가 다시 들어오길 기다리는 시간 (방장은 바로 끝낼 수 있음)
     [SerializeField] private GameMessageUI messageUI;
     [SerializeField] private AugmentDatabase augmentDatabase; // 증강 랭크 순서를 뽑을 때 사용
     [SerializeField] private StageMap[] maps;  // 라운드마다 이 중 하나를 랜덤으로 생성 (0번은 로비 맵)
@@ -49,6 +50,11 @@ public class GameManager : NetworkBehaviour
     [Networked, Capacity(TeamCount)] private NetworkArray<int> Wins => default;
     [Networked, Capacity(AugmentRankCount)] private NetworkArray<int> AugmentRanks => default; // AugmentRank 값
     [Networked] public int MapIndex { get; private set; } // 현재 맵 (maps 인덱스). 서버만 정함
+    // 게임 중에 누가 나가서 돌아오길 기다리는 중 (게임 일시 정지: 행동 불가, 단계 타이머 멈춤)
+    [Networked] public NetworkBool WaitingReconnect { get; private set; }
+    [Networked] public TickTimer ReconnectTimer { get; private set; }
+    [Networked] private float PausedRemaining { get; set; } // 멈춘 순간 단계 타이머의 남은 시간
+    [Networked] public NetworkBool EndedByLeave { get; private set; } // 나간 플레이어가 돌아오지 않아 게임이 끝났는지
 
     private StageMap currentMap;
     public StageMap CurrentMap => currentMap; // 지금 생성된 맵 (서버/클라이언트 각자)
@@ -62,7 +68,10 @@ public class GameManager : NetworkBehaviour
     private bool shuttingDown;
 
     public float RoundTimeLimit { get => roundTimeLimit; private set => roundTimeLimit = value; }
-    public bool CanAct => Phase is GamePhase.Lobby or GamePhase.Playing;
+    public bool CanAct => !WaitingReconnect && Phase is GamePhase.Lobby or GamePhase.Playing;
+    // 게임 진행 중 (이때 나간 플레이어는 돌아오길 기다리고, 새로 들어온 플레이어는 관전)
+    public bool IsInMatch => Phase is GamePhase.RoundStart or GamePhase.Playing or GamePhase.AugmentSelect;
+    public float ReconnectRemainingTime => WaitingReconnect ? ReconnectTimer.RemainingTime(Runner) ?? 0f : 0f;
     public int MinPlayersPerTeam => minPlayersPerTeam;
     public bool CanStart => Phase == GamePhase.Lobby
                             && CountPlayers(0) >= minPlayersPerTeam
@@ -72,7 +81,7 @@ public class GameManager : NetworkBehaviour
     // order번째(0부터)로 받는 증강의 랭크. 미리 뽑은 개수를 넘으면 마지막 랭크를 계속 사용
     public AugmentRank GetAugmentRank(int order)
         => (AugmentRank)AugmentRanks[Mathf.Clamp(order, 0, AugmentRankCount - 1)];
-    public float RemainingTime => PhaseTimer.RemainingTime(Runner) ?? 0f;
+    public float RemainingTime => WaitingReconnect ? PausedRemaining : PhaseTimer.RemainingTime(Runner) ?? 0f;
     public string RoomCode => Runner.SessionInfo.IsValid ? Runner.SessionInfo.Name : string.Empty;
 
     // 이 러너의 플레이어 목록. 공유 리스트를 재사용하므로 순회 중에 다시 호출하지 말 것
@@ -85,6 +94,24 @@ public class GameManager : NetworkBehaviour
             return players;
         }
     }
+
+    // 클라이언트 전용: 내가 조종하는 캐릭터 (없으면 null)
+    public Entity LocalPlayer
+    {
+        get
+        {
+            foreach (Entity entity in Players)
+            {
+                if (entity != null && entity.Object && entity.Object.IsValid && entity.Object.HasInputAuthority)
+                    return entity;
+            }
+            return null;
+        }
+    }
+
+    // 클라이언트 전용: 게임 중에 들어와서 내 캐릭터 없이 보고만 있는 중 (대기실로 돌아가면 캐릭터가 생김)
+    public bool IsSpectating => Phase != GamePhase.Lobby && LocalPlayer == null;
+    public bool IsLocalHost => Runner.LocalPlayer == Host;
 
     public override void Spawned()
     {
@@ -153,6 +180,11 @@ public class GameManager : NetworkBehaviour
             return;
         }
         if (CheckHostLeft() || CheckEmptyRoom()) return;
+        if (WaitingReconnect)
+        {
+            UpdateReconnectWait();
+            return;
+        }
 
         switch (Phase)
         {
@@ -195,11 +227,87 @@ public class GameManager : NetworkBehaviour
         return points[index % points.Length].position;
     }
 
-    // 서버 전용: 로비가 아니면 다음 라운드까지 사망 상태로 참가
+    // 서버 전용: 로비가 아니면 다음 라운드까지 사망 상태로 참가 (게임 중에 들어온 플레이어는 관전하므로 보통 테스트 더미만 해당)
     public void OnPlayerSpawned(Entity entity)
     {
         if (Phase != GamePhase.Lobby)
             entity.Die();
+    }
+
+    // 서버 전용: 게임 중에 플레이어가 나감 (캐릭터는 PlayerSpawner가 남겨 둠). 게임을 멈추고 돌아오길 기다림
+    public void OnPlayerDisconnected()
+    {
+        if (!HasStateAuthority || !IsInMatch) return;
+
+        if (!WaitingReconnect)
+        {
+            PausedRemaining = PhaseTimer.RemainingTime(Runner) ?? 0f;
+            WaitingReconnect = true;
+        }
+        ReconnectTimer = TickTimer.CreateFromSeconds(Runner, reconnectWaitTime); // 또 누가 나가면 다시 처음부터 기다림
+        Debug.Log($"[Server] room {RoomCode}: a player left during the game, waiting {reconnectWaitTime}s for them to rejoin");
+    }
+
+    // 서버 전용: 모두 돌아오면 이어서 진행, 시간이 다 되면 돌아오지 않은 플레이어를 빼고 판정
+    private void UpdateReconnectWait()
+    {
+        PlayerSpawner spawner = PlayerSpawner.Get(Runner);
+        if (spawner == null || spawner.DisconnectedCount == 0)
+        {
+            ResumeAfterReconnect();
+            return;
+        }
+
+        if (ReconnectTimer.Expired(Runner))
+            GiveUpReconnect();
+    }
+
+    // 방장만: 게임 종료 화면에서 기다리지 않고 바로 대기실로
+    [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
+    public void RPC_ReturnToLobbyNow(RpcInfo info = default)
+    {
+        if (GetSender(info) != Host || Phase != GamePhase.GameOver) return;
+        ReturnToLobby();
+    }
+
+    // 방장만: 기다리지 않고 바로 끝내기
+    [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
+    public void RPC_EndReconnectWait(RpcInfo info = default)
+    {
+        if (GetSender(info) != Host || !WaitingReconnect) return;
+        GiveUpReconnect();
+    }
+
+    private void ResumeAfterReconnect()
+    {
+        WaitingReconnect = false;
+        ReconnectTimer = TickTimer.None;
+        PhaseTimer = TickTimer.CreateFromSeconds(Runner, PausedRemaining); // 멈췄던 남은 시간부터 다시
+    }
+
+    // 돌아오지 않은 플레이어의 캐릭터를 지우고, 한 팀이 비면 남은 팀의 승리로 게임 종료. 둘 다 남아 있으면 이어서 진행
+    private void GiveUpReconnect()
+    {
+        PlayerSpawner spawner = PlayerSpawner.Get(Runner);
+        if (spawner != null)
+            spawner.RemoveDisconnectedPlayers();
+        ResumeAfterReconnect();
+
+        int team1 = CountPlayers(0);
+        int team2 = CountPlayers(1);
+        if (team1 > 0 && team2 > 0) return;
+
+        if (team1 == 0 && team2 == 0)
+        {
+            ReturnToLobby();
+            return;
+        }
+
+        LastRoundWinner = team1 > 0 ? 0 : 1;
+        LastRoundTimeout = false;
+        EndedByLeave = true;
+        Phase = GamePhase.GameOver;
+        PhaseTimer = TickTimer.CreateFromSeconds(Runner, gameOverDuration);
     }
 
     [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
@@ -382,6 +490,7 @@ public class GameManager : NetworkBehaviour
         Round = 0;
         LastRoundWinner = -1;
         LastRoundTimeout = false;
+        EndedByLeave = false;
         ChangeMap(0); // 로비는 0번 맵
 
         var teamIndex = new int[TeamCount];
@@ -528,7 +637,7 @@ public class GameManager : NetworkBehaviour
         int count = 0;
         foreach (Entity entity in Players)
         {
-            if (entity.Team != team) continue;
+            if (entity.Team != team || !entity.Object || !entity.Object.IsValid) continue; // 이번 틱에 Despawn된 캐릭터 제외
             if (aliveOnly && entity.IsDead) continue;
             count++;
         }

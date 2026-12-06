@@ -4,7 +4,7 @@ using UnityEngine;
 
 // 플레이어 프리팹에 붙음. 서버가 선택지를 Networked로 내려주고, 클라이언트는 RPC로 고른 슬롯만 보냄
 [RequireComponent(typeof(PlayerStats))]
-public class AugmentSelector : NetworkBehaviour
+public class AugmentSelector : NetworkBehaviour, IInputAuthorityGained
 {
     public const int ChoiceCount = 3;
     public const int MaxAcquired = 32; // 화면 표시용으로 기록하는 얻은 증강 최대 개수 (넘으면 기록만 안 하고 효과는 적용됨)
@@ -47,11 +47,21 @@ public class AugmentSelector : NetworkBehaviour
             OfferAugments();
 
         if (HasInputAuthority)
-        {
-            ui = FindAnyObjectByType<AugmentUI>(FindObjectsInactive.Include);
-            changes = GetChangeDetector(ChangeDetector.Source.SimulationState);
-            RefreshUI();
-        }
+            SetupLocalUI();
+    }
+
+    // 게임 중에 나갔다가 다시 들어와 이 캐릭터를 다시 조종하게 됐을 때도 선택 UI를 연결
+    public void InputAuthorityGained()
+    {
+        if (ui == null)
+            SetupLocalUI();
+    }
+
+    private void SetupLocalUI()
+    {
+        ui = FindAnyObjectByType<AugmentUI>(FindObjectsInactive.Include);
+        changes = GetChangeDetector(ChangeDetector.Source.SimulationState);
+        RefreshUI();
     }
 
     public override void Despawned(NetworkRunner runner, bool hasState)
