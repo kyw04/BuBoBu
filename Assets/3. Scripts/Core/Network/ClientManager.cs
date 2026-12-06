@@ -40,6 +40,8 @@ namespace PangPangShotNetwork
             // 방에서 나왔거나 방이 닫혀서 돌아온 경우 이유 표시
             SetStatus(RoomConnection.PendingMessage ?? string.Empty);
             RoomConnection.PendingMessage = null;
+            if (!string.IsNullOrEmpty(RoomConnection.LastRoomCode))
+                codeInput.text = RoomConnection.LastRoomCode; // 방금 있던 방에 다시 들어가기 쉽게
         }
 
         public async void CreateRoom()
@@ -90,22 +92,30 @@ namespace PangPangShotNetwork
             });
 
             string code = null;
-            if (result.Ok)
+            // 접속 직후 서버가 끊기면 StartGame은 성공으로 끝나도 러너가 이미 종료돼 있어 전송하면 예외가 남
+            if (result.Ok && lobby != null && lobby.IsRunning && !lobby.IsShutdown)
             {
                 createRoomResponse = new TaskCompletionSource<string>();
-                lobby.SendReliableDataToServer(LobbyProtocol.CreateRoomRequest, new byte[] { 1 });
+                try
+                {
+                    lobby.SendReliableDataToServer(LobbyProtocol.CreateRoomRequest, new byte[] { 1 });
 
-                Task finished = await Task.WhenAny(createRoomResponse.Task, Task.Delay(TimeSpan.FromSeconds(requestTimeout)));
-                if (finished == createRoomResponse.Task)
-                    code = createRoomResponse.Task.Result;
+                    Task finished = await Task.WhenAny(createRoomResponse.Task, Task.Delay(TimeSpan.FromSeconds(requestTimeout)));
+                    if (finished == createRoomResponse.Task)
+                        code = createRoomResponse.Task.Result;
+                }
+                catch (Exception e)
+                {
+                    Debug.LogError($"Failed to request a room: {e.Message}");
+                }
                 createRoomResponse = null;
             }
             else
             {
-                Debug.LogError($"Failed to connect to lobby: {result.ShutdownReason}");
+                Debug.LogError($"Failed to connect to lobby: {(result.Ok ? "runner was shut down" : result.ShutdownReason.ToString())}");
             }
 
-            if (lobby != null)
+            if (lobby != null && !lobby.IsShutdown)
                 await lobby.Shutdown();
             return code;
         }
@@ -133,6 +143,7 @@ namespace PangPangShotNetwork
             {
                 // 접속 성공 후부터 끊기면 메뉴로 복귀 (실패 시엔 이 메뉴에 그대로 남음)
                 runner.AddCallbacks(new RoomConnection());
+                RoomConnection.LastRoomCode = code;
                 return; // 서버가 게임 씬을 로드하면 이 메뉴는 사라짐
             }
 
@@ -184,7 +195,8 @@ namespace PangPangShotNetwork
 
         public void OnPlayerJoined(NetworkRunner runner, PlayerRef player) { }
         public void OnPlayerLeft(NetworkRunner runner, PlayerRef player) { }
-        public void OnShutdown(NetworkRunner runner, ShutdownReason shutdownReason) { }
+        // 로비 응답을 기다리는 중에 끊기면 타임아웃까지 기다리지 않고 바로 실패 처리
+        public void OnShutdown(NetworkRunner runner, ShutdownReason shutdownReason) => createRoomResponse?.TrySetResult(null);
         public void OnObjectExitAOI(NetworkRunner runner, NetworkObject obj, PlayerRef player) { }
         public void OnObjectEnterAOI(NetworkRunner runner, NetworkObject obj, PlayerRef player) { }
         public void OnInput(NetworkRunner runner, NetworkInput input) { }

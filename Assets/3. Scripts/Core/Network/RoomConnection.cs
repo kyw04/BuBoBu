@@ -14,6 +14,8 @@ namespace PangPangShotNetwork
 
         // 메뉴로 돌아갔을 때 보여줄 메시지 (ClientManager가 읽고 비움)
         public static string PendingMessage { get; set; }
+        // 마지막으로 들어갔던 방 코드. 게임 중에 끊겼을 때 바로 다시 들어갈 수 있게 메뉴의 코드 칸에 채워 둠
+        public static string LastRoomCode { get; set; }
 
         public void OnShutdown(NetworkRunner runner, ShutdownReason shutdownReason)
         {
