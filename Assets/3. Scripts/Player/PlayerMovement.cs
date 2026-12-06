@@ -156,8 +156,10 @@ namespace Player
             if (moveX == 0f || bodyCollider == null) return false;
 
             // 다시 계산(resimulation) 중에는 콜라이더 bounds가 갱신되지 않았을 수 있어 rb 위치로 계산
-            Vector2 center = rb.position + bodyCollider.offset;
-            Vector2 half = bodyCollider.size * 0.5f;
+            // 크기 스탯으로 캐릭터 크기(스케일)가 바뀌므로 실제 콜라이더 크기로 계산. 원래 크기로 계산하면 작아졌을 때 검사 박스가 발밑 바닥까지 내려가 항상 벽으로 잡혀 움직이지 못함
+            Vector2 scale = new Vector2(Mathf.Abs(transform.lossyScale.x), Mathf.Abs(transform.lossyScale.y));
+            Vector2 center = rb.position + Vector2.Scale(bodyCollider.offset, scale);
+            Vector2 half = Vector2.Scale(bodyCollider.size, scale) * 0.5f;
             float bottom = center.y - half.y + wallStepTolerance;
             float top = center.y + half.y;
             float side = Mathf.Sign(moveX);
