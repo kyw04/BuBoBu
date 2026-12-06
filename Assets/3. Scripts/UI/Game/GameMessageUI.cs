@@ -81,7 +81,6 @@ public class GameMessageUI : MonoBehaviour
     {
         // "N팀"을 그 팀 색으로 표시
         string winner = TeamLabel(game, game.LastRoundWinner);
-        string loser = TeamLabel(game, 1 - game.LastRoundWinner);
         // 시간 종료로 끝난 라운드면 앞에 안내를 붙임
         string timeout = game.LastRoundTimeout ? "시간 종료!\n" : string.Empty;
 
@@ -93,7 +92,7 @@ public class GameMessageUI : MonoBehaviour
             GamePhase.AugmentSelect when game.Round == 0 =>
                 $"게임 시작!\n<size=70%>모두 증강 선택 중...  {Mathf.CeilToInt(game.RemainingTime)}</size>",
             GamePhase.AugmentSelect =>
-                $"{timeout}{winner} 라운드 승리!\n<size=70%>{loser} 증강 선택 중...  {Mathf.CeilToInt(game.RemainingTime)}</size>",
+                $"{timeout}{winner} 라운드 승리!\n<size=70%>모두 증강 선택 중...  {Mathf.CeilToInt(game.RemainingTime)}</size>",
             GamePhase.RoundStart when game.LastRoundTimeout && game.LastRoundWinner < 0 =>
                 $"시간 종료! 무승부\n<size=70%>라운드 {game.Round}  {Mathf.CeilToInt(game.RemainingTime)}</size>",
             GamePhase.RoundStart => $"라운드 {game.Round}  {Mathf.CeilToInt(game.RemainingTime)}",

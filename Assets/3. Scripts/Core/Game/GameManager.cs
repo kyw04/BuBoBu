@@ -49,6 +49,8 @@ public class GameManager : NetworkBehaviour
     [Networked] public PlayerRef Host { get; private set; }
     [Networked, Capacity(TeamCount)] private NetworkArray<int> Wins => default;
     [Networked, Capacity(AugmentRankCount)] private NetworkArray<int> AugmentRanks => default; // AugmentRank 값
+    // 패배 횟수별로 진 팀이 받는 증강 랭크 (골드 이상, 게임 시작 시 뽑음). 어느 팀이든 N번째로 지면 같은 랭크를 받음
+    [Networked, Capacity(WinsToVictory - 1)] private NetworkArray<int> LoserRanks => default;
     [Networked] public int MapIndex { get; private set; } // 현재 맵 (maps 인덱스). 서버만 정함
     // 게임 중에 누가 나가서 돌아오길 기다리는 중 (게임 일시 정지: 행동 불가, 단계 타이머 멈춤)
     [Networked] public NetworkBool WaitingReconnect { get; private set; }
@@ -352,6 +354,8 @@ public class GameManager : NetworkBehaviour
 
         for (int i = 0; i < AugmentRankCount; i++)
             AugmentRanks.Set(i, (int)augmentDatabase.RollRank());
+        for (int i = 0; i < WinsToVictory - 1; i++)
+            LoserRanks.Set(i, (int)augmentDatabase.RollRank(AugmentRank.Gold));
     }
 
     // 서버 전용: 게임 시작 시 모든 플레이어가 증강을 하나 고르고, 다 고르면(또는 시간 초과) 1라운드 시작
@@ -470,12 +474,19 @@ public class GameManager : NetworkBehaviour
             return;
         }
 
+        // 두 팀 모두 증강을 받음. 진 팀은 미리 뽑아 둔 패배 횟수별 랭크(골드 이상), 이긴 팀은 그 바로 아래 단계
+        // 어느 팀이 N번째로 지든 같은 랭크가 나오고, 진 팀이 총을 고르는 라운드에도 이긴 팀은 같은 규칙으로 받음
         int loser = 1 - winner;
-        bool gunChoice = IsLastAugment(Wins[winner]); // 진 팀의 패배 수 = 이긴 팀의 승리 수
+        int losses = Wins[winner]; // 진 팀의 패배 수 = 이긴 팀의 승리 수
+        bool gunChoice = IsLastAugment(losses); // 진 팀의 마지막 증강은 총 선택
+        AugmentRank loserRank = (AugmentRank)LoserRanks[Mathf.Clamp(losses - 1, 0, WinsToVictory - 2)];
+        AugmentRank winnerRank = augmentDatabase != null ? augmentDatabase.LowerRank(loserRank) : AugmentRank.Silver;
         foreach (Entity entity in Players)
         {
-            if (entity.Team == loser && entity.TryGetComponent(out AugmentSelector selector))
-                selector.OfferAugments(gunChoice);
+            if (!entity.TryGetComponent(out AugmentSelector selector)) continue;
+
+            bool isLoser = entity.Team == loser;
+            selector.OfferAugments(isLoser && gunChoice, isLoser ? loserRank : winnerRank);
         }
 
         Phase = GamePhase.AugmentSelect;

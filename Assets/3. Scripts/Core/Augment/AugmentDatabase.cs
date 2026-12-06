@@ -54,18 +54,27 @@ public class AugmentDatabase : ScriptableObject
     }
 
     // 서버 전용: 가중치에 따라 랭크 하나를 뽑음. 해당 랭크 증강이 하나도 없으면 후보에서 제외
-    public AugmentRank RollRank()
+    public AugmentRank RollRank() => RollRank(default);
+
+    // 서버 전용: minRank 이상 랭크 중에서 가중치에 따라 하나를 뽑음 (진 팀 증강은 골드 이상)
+    // 후보가 없으면 minRank 이상 중 증강이 있는 랭크, 그것도 없으면 전체에서 뽑음
+    public AugmentRank RollRank(AugmentRank minRank)
     {
         float total = 0f;
         foreach (AugmentRankSetting s in rankSettings)
         {
-            if (s.weight > 0f && HasRank(s.rank))
+            if (s.rank >= minRank && s.weight > 0f && HasRank(s.rank))
                 total += s.weight;
         }
 
         if (total <= 0f)
         {
-            // 가중치 설정이 비어 있으면 증강이 있는 아무 랭크나 사용
+            // 가중치 설정이 비어 있으면 증강이 있는 아무 랭크나 사용 (minRank 이상 우선)
+            foreach (AugmentData augment in augments)
+            {
+                if (augment != null && augment.Rank >= minRank)
+                    return augment.Rank;
+            }
             foreach (AugmentData augment in augments)
             {
                 if (augment != null)
@@ -78,7 +87,7 @@ public class AugmentDatabase : ScriptableObject
         AugmentRank last = default;
         foreach (AugmentRankSetting s in rankSettings)
         {
-            if (s.weight <= 0f || !HasRank(s.rank)) continue;
+            if (s.rank < minRank || s.weight <= 0f || !HasRank(s.rank)) continue;
 
             last = s.rank;
             roll -= s.weight;
@@ -86,6 +95,17 @@ public class AugmentDatabase : ScriptableObject
                 return s.rank;
         }
         return last;
+    }
+
+    // rank 바로 아래 단계 중 증강이 있는 랭크 (이긴 팀 증강). 더 낮은 랭크가 없으면 rank 그대로
+    public AugmentRank LowerRank(AugmentRank rank)
+    {
+        for (int r = (int)rank - 1; r >= 0; r--)
+        {
+            if (HasRank((AugmentRank)r))
+                return (AugmentRank)r;
+        }
+        return rank;
     }
 
     // 조건에 맞는 증강 중 하나를 무작위로 뽑음. rank가 null이면 모든 랭크에서 뽑고, 후보가 없으면 -1

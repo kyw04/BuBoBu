@@ -84,7 +84,8 @@ public class AugmentSelector : NetworkBehaviour, IInputAuthorityGained
     // 서버 전용: 선택지를 뽑아 선택 상태로 전환
     // 일반 증강은 미리 뽑아둔 랭크 순서에서 이번 차례 랭크를 보고 그 랭크 증강 중에서 뽑음
     // gunChoice면 증강 대신 총 중에서 뽑음 (총 목록이 비어 있으면 일반 증강)
-    public void OfferAugments(bool gunChoice = false)
+    // rank를 주면 랭크 순서 대신 그 랭크에서 뽑음 (라운드 후 진 팀/이긴 팀 증강)
+    public void OfferAugments(bool gunChoice = false, AugmentRank? rank = null)
     {
         if (!HasStateAuthority) return;
 
@@ -98,7 +99,7 @@ public class AugmentSelector : NetworkBehaviour, IInputAuthorityGained
         else
         {
             GameManager game = GameManager.Get(Runner);
-            CurrentRank = game != null ? game.GetAugmentRank(AugmentCount) : database.RollRank();
+            CurrentRank = rank ?? (game != null ? game.GetAugmentRank(AugmentCount) : database.RollRank());
             database.PickRandom(CurrentRank, pickBuffer);
         }
 
