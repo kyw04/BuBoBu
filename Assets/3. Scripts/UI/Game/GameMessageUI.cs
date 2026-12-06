@@ -79,8 +79,9 @@ public class GameMessageUI : MonoBehaviour
     // 패널을 띄울 단계면 메시지, 아니면 null
     private static string GetMessage(GameManager game)
     {
-        int winner = game.LastRoundWinner + 1;
-        int loser = 3 - winner;
+        // "N팀"을 그 팀 색으로 표시
+        string winner = TeamLabel(game, game.LastRoundWinner);
+        string loser = TeamLabel(game, 1 - game.LastRoundWinner);
         // 시간 종료로 끝난 라운드면 앞에 안내를 붙임
         string timeout = game.LastRoundTimeout ? "시간 종료!\n" : string.Empty;
 
@@ -92,15 +93,31 @@ public class GameMessageUI : MonoBehaviour
             GamePhase.AugmentSelect when game.Round == 0 =>
                 $"게임 시작!\n<size=70%>모두 증강 선택 중...  {Mathf.CeilToInt(game.RemainingTime)}</size>",
             GamePhase.AugmentSelect =>
-                $"{timeout}{winner}팀 라운드 승리!\n<size=70%>{loser}팀 증강 선택 중...  {Mathf.CeilToInt(game.RemainingTime)}</size>",
+                $"{timeout}{winner} 라운드 승리!\n<size=70%>{loser} 증강 선택 중...  {Mathf.CeilToInt(game.RemainingTime)}</size>",
             GamePhase.RoundStart when game.LastRoundTimeout && game.LastRoundWinner < 0 =>
                 $"시간 종료! 무승부\n<size=70%>라운드 {game.Round}  {Mathf.CeilToInt(game.RemainingTime)}</size>",
             GamePhase.RoundStart => $"라운드 {game.Round}  {Mathf.CeilToInt(game.RemainingTime)}",
             GamePhase.GameOver when game.EndedByLeave =>
-                $"플레이어가 나가서 게임이 종료됐습니다\n<size=70%>{winner}팀 승리 · {Mathf.CeilToInt(game.RemainingTime)}초 후 대기실로 돌아갑니다</size>",
+                $"플레이어가 나가서 게임이 종료됐습니다\n<size=70%>{winner} 승리 · {Mathf.CeilToInt(game.RemainingTime)}초 후 대기실로 돌아갑니다</size>",
             GamePhase.GameOver =>
-                $"{winner}팀 승리!\n<size=70%>{Mathf.CeilToInt(game.RemainingTime)}초 후 대기실로 돌아갑니다</size>",
+                $"{winner} 승리!\n<size=70%>{Mathf.CeilToInt(game.RemainingTime)}초 후 대기실로 돌아갑니다</size>",
             _ => null
         };
+    }
+
+    // "N팀" 글자를 팀 색으로 감쌈. 팀 색은 플레이어 프리팹의 PlayerColorTag 설정을 그대로 씀
+    private static string TeamLabel(GameManager game, int team)
+    {
+        string label = $"{team + 1}팀";
+        if (team < 0) return label;
+
+        foreach (Entity entity in game.Players)
+        {
+            if (entity == null) continue;
+            var colorTag = entity.GetComponentInChildren<Player.PlayerColorTag>();
+            if (colorTag != null)
+                return $"<color=#{ColorUtility.ToHtmlStringRGB(colorTag.GetTeamColor(team))}>{label}</color>";
+        }
+        return label;
     }
 }
