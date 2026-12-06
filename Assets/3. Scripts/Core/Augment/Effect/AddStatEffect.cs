@@ -45,7 +45,7 @@ public class AddStatEffect : ITimedAugmentEffect
         Entity entity = context.Get(subject);
         if (entity == null) return;
 
-        ApplyModifiers(entity, 1f, duration);
+        ApplyModifiers(entity, false, duration);
         entity.ClampHealth(); // 최대 체력이 줄었으면 현재 체력도 맞춤
 
         // 시간이 끝나면 같은 양을 반대로 적용해서 되돌림
@@ -53,55 +53,63 @@ public class AddStatEffect : ITimedAugmentEffect
         {
             entity.AddTimedRevert(seconds, () =>
             {
-                ApplyModifiers(entity, -1f, duration);
+                ApplyModifiers(entity, true, duration);
                 entity.ClampHealth();
             });
         }
     }
 
     // 최대 체력이 늘어난 만큼 현재 체력도 채움 (줄어든 경우는 ClampHealth가 맞춤)
-    private void ApplyModifiers(Entity entity, float sign, StatDuration duration)
+    // revert면 같은 값으로 넣었던 효과를 되돌림
+    private void ApplyModifiers(Entity entity, bool revert, StatDuration duration)
     {
         float maxHealthBefore = entity.Stats.MaxHealth;
-        AddModifiers(entity, sign, duration);
+        AddModifiers(entity, revert, duration);
         entity.HealByMaxHealthGain(entity.Stats.MaxHealth - maxHealthBefore);
     }
 
-    private void AddModifiers(Entity entity, float sign, StatDuration duration)
+    private void AddModifiers(Entity entity, bool revert, StatDuration duration)
     {
         foreach (var modifier in modifiers)
         {
-            float value = modifier.value * sign;
+            float value = modifier.value;
             switch (modifier.target)
             {
                 case AugmentTarget.Player:
-                    AddStat(entity.Stats, modifier.playerStat, value, modifier.type, duration);
+                    AddStat(entity.Stats, modifier.playerStat, value, modifier.type, duration, revert);
                     break;
                 case AugmentTarget.Gun:
-                    AddStat(entity.GunStats, modifier.gunStat, value, modifier.type, duration);
+                    AddStat(entity.GunStats, modifier.gunStat, value, modifier.type, duration, revert);
                     break;
                 case AugmentTarget.Bullet:
                     if (entity.BulletStats != null)
-                        AddStat(entity.BulletStats, modifier.bulletStat, value, modifier.type, duration);
+                        AddStat(entity.BulletStats, modifier.bulletStat, value, modifier.type, duration, revert);
                     break;
             }
         }
     }
 
-    private static void AddStat<T>(StatContainer<T> stats, T statType, float value, ModifierType modifierType, StatDuration duration) where T : unmanaged, Enum
+    // 비율 감소는 곱해서 쌓이므로 되돌릴 때 반대 부호로 더하지 않고 Remove로 되돌림
+    private static void AddStat<T>(StatContainer<T> stats, T statType, float value, ModifierType modifierType, StatDuration duration, bool revert) where T : unmanaged, Enum
     {
         bool flat = modifierType == ModifierType.Flat;
         float amount = flat ? value : value / 100f; // Percent: 50 = +50%
+        bool permanent = duration == StatDuration.Permanent;
 
         // 라운드/시간(TimedEffect) 효과는 라운드 보너스에 넣어서 라운드가 바뀌면 함께 초기화되게 함
-        if (duration == StatDuration.Permanent)
+        if (flat)
         {
-            if (flat) stats.AddBonusStat(statType, amount);
+            if (permanent) stats.AddBonusStat(statType, revert ? -amount : amount);
+            else stats.AddRoundBonusStat(statType, revert ? -amount : amount);
+        }
+        else if (permanent)
+        {
+            if (revert) stats.RemoveMultiplierBonus(statType, amount);
             else stats.AddMultiplierBonus(statType, amount);
         }
         else
         {
-            if (flat) stats.AddRoundBonusStat(statType, amount);
+            if (revert) stats.RemoveRoundMultiplierBonus(statType, amount);
             else stats.AddRoundMultiplierBonus(statType, amount);
         }
     }

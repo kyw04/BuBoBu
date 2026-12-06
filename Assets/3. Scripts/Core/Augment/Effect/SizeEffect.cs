@@ -41,27 +41,34 @@ public class SizeEffect : ITimedAugmentEffect
         if (entity == null) return;
 
         PlayerStatType stat = target == SizeTarget.Player ? PlayerStatType.Size : PlayerStatType.BulletSize;
-        AddSize(entity.Stats, stat, value, duration);
+        AddSize(entity.Stats, stat, value, duration, revert: false);
 
-        // 시간이 끝나면 같은 양을 반대로 적용해서 되돌림
+        // 시간이 끝나면 같은 양을 되돌림
         if (seconds > 0f)
-            entity.AddTimedRevert(seconds, () => AddSize(entity.Stats, stat, -value, duration));
+            entity.AddTimedRevert(seconds, () => AddSize(entity.Stats, stat, value, duration, revert: true));
     }
 
-    private void AddSize(PlayerStats stats, PlayerStatType stat, float amount, StatDuration duration)
+    // revert면 같은 amount로 넣었던 효과를 되돌림 (비율 감소는 곱해서 쌓이므로 반대 부호로 더하면 안 됨)
+    private void AddSize(PlayerStats stats, PlayerStatType stat, float amount, StatDuration duration, bool revert)
     {
         bool flat = type == ModifierType.Flat;
         if (!flat) amount /= 100f;
+        bool permanent = duration == StatDuration.Permanent;
 
         // 라운드/시간(TimedEffect) 효과는 라운드 보너스에 넣어서 라운드가 바뀌면 함께 초기화되게 함
-        if (duration == StatDuration.Permanent)
+        if (flat)
         {
-            if (flat) stats.AddBonusStat(stat, amount);
+            if (permanent) stats.AddBonusStat(stat, revert ? -amount : amount);
+            else stats.AddRoundBonusStat(stat, revert ? -amount : amount);
+        }
+        else if (permanent)
+        {
+            if (revert) stats.RemoveMultiplierBonus(stat, amount);
             else stats.AddMultiplierBonus(stat, amount);
         }
         else
         {
-            if (flat) stats.AddRoundBonusStat(stat, amount);
+            if (revert) stats.RemoveRoundMultiplierBonus(stat, amount);
             else stats.AddRoundMultiplierBonus(stat, amount);
         }
     }
