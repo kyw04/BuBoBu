@@ -973,7 +973,7 @@ GameObject:
   - component: {fileID: 7208382616122332601}
   - component: {fileID: 8220548429894908034}
   - component: {fileID: 1981068244125710560}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Player
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1199,7 +1199,8 @@ MonoBehaviour:
   maxFallSpeed: 8
   facingTargets:
   - {fileID: 2408537582036118711}
-  wallNormalThreshold: 0.7
+  wallStepTolerance: 0.15
+  wallCheckDistance: 0.05
   waterTile: {fileID: 11400000, guid: a323ec73bebd7f544828d906bc22718f, type: 2}
   cloudTile: {fileID: 11400000, guid: 00636b6a699addb4190ee6b66d1832d1, type: 2}
   waterAccelerationMultiplier: 0.15
