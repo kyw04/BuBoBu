@@ -37,6 +37,7 @@ public class Bullet : NetworkBehaviour, IAttacker, IPoolable
     [Networked] private int SpawnTick { get; set; } // 스탯이 바뀌었을 때 남은 수명/사거리를 다시 계산하는 기준
     
     [Networked] private Color TintColor { get; set; } // 쏜 플레이어의 팀 색 (클라이언트는 Owner를 모르므로 동기화)
+    [Networked] public int OwnerTeam { get; private set; } // 쏜 플레이어의 팀 (클라이언트도 거품 밟기 점프를 예측할 수 있도록 동기화)
 
     [Networked] public NetworkBool IsDead { get; private set; }
     [Networked] private TickTimer DeathTimer { get; set; }
@@ -67,6 +68,10 @@ public class Bullet : NetworkBehaviour, IAttacker, IPoolable
     public override void Spawned()
     {
         changes = GetChangeDetector(ChangeDetector.Source.SimulationState);
+        // 클라이언트도 총알 이동을 예측 시뮬레이션함. 내 캐릭터(예측 시점)와 같은 시점의 위치에 있어야
+        // 거품 밟기 점프를 서버와 같은 틱에 예측할 수 있음. 이동은 동기화된 값만으로 계산되므로 서버와 결과가 같음
+        if (!HasStateAuthority)
+            Runner.SetIsSimulated(Object, true);
         ApplyScale();
         ApplyTint(); // 풀에서 재사용돼도 이번 총알의 색으로 바로 맞춤
         spawnEffect.Play(transform.position);
@@ -99,6 +104,7 @@ public class Bullet : NetworkBehaviour, IAttacker, IPoolable
         ownerBulletSize = owner.Stats.BulletSize;
         Player.PlayerColorTag colorTag = owner.GetComponentInChildren<Player.PlayerColorTag>();
         TintColor = colorTag != null ? colorTag.GetTeamColor(owner.Team) : Color.white;
+        OwnerTeam = owner.Team;
         Direction = direction;
         ShotNumber = shotNumber;
         MagazineIndex = magazineIndex;
@@ -276,23 +282,9 @@ public class Bullet : NetworkBehaviour, IAttacker, IPoolable
             return;
         }
         
-        // 자신과 같은 팀은 피격 대상이 아님 (총알 밟고 점프만 가능)
+        // 자신과 같은 팀은 피격 대상이 아님. 같은 팀 거품 밟기 점프는 클라이언트도 예측하도록 PlayerMovement가 처리 (CanBeSteppedBy/OnStepped)
         if (!other.TryGetComponent(out IDamageable target) || IsAlly(target))
-        {
-            if (other.TryGetComponent(out Player.PlayerMovement movement) && transform.position.y < movement.Foot.position.y)
-            {
-                // 스턴 중에는 거품을 밟아도 점프하지 않음 (거품도 그대로 둠)
-                if (other.TryGetComponent(out StatusEffects stepperStatus) && stepperStatus.IsStunned)
-                    return;
-
-                movement.Jump();
-                if (target is Entity stepper) // 자신이나 같은 팀 거품을 밟음 (증강 트리거용)
-                    stepper.NotifyBubbleStepped(this);
-                Die();
-            }
-
             return;
-        }
 
         // 맞기 직전 알림 (공중의 적에게 데미지 증가 같은 증강이 여기서 이 총알의 데미지를 바꿈)
         if (Owner != null && target is Entity hitEntity)
@@ -319,6 +311,23 @@ public class Bullet : NetworkBehaviour, IAttacker, IPoolable
             status.ApplySlow(slowAmount, slowSeconds);
         if (stunSeconds > 0f)
             status.ApplyStun(stunSeconds);
+    }
+
+    // 이 거품을 stepper가 밟고 점프할 수 있는지. 서버와 클라이언트가 같은 결과를 내도록 동기화된 값만 사용
+    public bool CanBeSteppedBy(Entity stepper, Vector2 footPosition)
+    {
+        if (stepper == null || !Object || !Object.IsValid || IsDead) return false;
+        if (!InvincibilityTimer.ExpiredOrNotRunning(Runner)) return false;
+        return OwnerTeam == stepper.Team && transform.position.y < footPosition.y;
+    }
+
+    // 서버 전용: 거품을 밟힌 뒤 처리 (증강 트리거 알림 + 터짐). 점프는 PlayerMovement가 함
+    public void OnStepped(Entity stepper)
+    {
+        if (!HasStateAuthority || IsDead) return;
+        if (stepper != null)
+            stepper.NotifyBubbleStepped(this);
+        Die();
     }
 
     private bool IsAlly(IDamageable target)

@@ -43,15 +43,20 @@ namespace Player
         private IMoveStat stat;
         private StatusEffects status; // 감속·스턴 (없으면 무시)
 
-        private float jumpingCount = 0;
+        // 이번 공중에서 쓴 점프 횟수. 클라이언트가 다시 계산(resimulation)할 때 함께 되돌려지도록 네트워크 상태로 둠
+        [Networked] private int JumpingCount { get; set; }
         private float[] facingTargetBaseX;
         private readonly ContactPoint2D[] wallContacts = new ContactPoint2D[8];
         private ContactFilter2D wallContactFilter;
         private int shownJumpCount;
         private float moveEffectTimer;
+        private readonly Collider2D[] groundHits = new Collider2D[4];
+        private readonly Collider2D[] bubbleHits = new Collider2D[8];
+        private readonly Bullet[] steppedBubbles = new Bullet[8];
+        private ContactFilter2D bubbleFilter;
+        private Entity entity;
         private PhysicsMaterial2D slipperyMaterial; // 물 위에서 쓰는 마찰 0 재질
         private PhysicsMaterial2D defaultMaterial;
-        private readonly Collider2D[] groundHits = new Collider2D[4];
 
         private enum GroundTile { None, Water, Cloud }
 
@@ -68,6 +73,8 @@ namespace Player
             wallContactFilter = new ContactFilter2D { useLayerMask = true, layerMask = groundLayer };
             defaultMaterial = rb.sharedMaterial;
             slipperyMaterial = new PhysicsMaterial2D("Slippery") { friction = 0f, bounciness = 0f };
+            bubbleFilter = new ContactFilter2D { useTriggers = true }; // 거품(총알)은 트리거
+            entity = GetComponent<Entity>();
 
             inputReader = GetComponent<PlayerInputReader>();
             animator = GetComponentInChildren<PlayerAnimator>();
@@ -102,16 +109,22 @@ namespace Player
             animator.MoveSpeed = Mathf.Abs(rb.linearVelocity.x);
 
             if (grounded)
-                jumpingCount = 0;
+                JumpingCount = 0;
 
             if (groundTile == GroundTile.Cloud)
             {
                 // 구름에 닿으면 입력과 상관없이 높이 튕김. 튕긴 점프는 점프 횟수를 쓰지 않음
                 grounded = false;
                 Jump(cloudJumpMultiplier);
-                jumpingCount = 0;
+                JumpingCount = 0;
             }
-            else if (!stunned && inputReader.JumpPressed && jumpingCount < stat.JumpCount)
+            else if (!stunned && TryStepOnBubbles())
+            {
+                // 같은 팀 거품을 밟으면 점프. 서버와 클라이언트가 같은 판정을 해서 클라이언트도 점프를 예측함
+                grounded = false;
+                Jump();
+            }
+            else if (!stunned && inputReader.JumpPressed && JumpingCount < stat.JumpCount)
             {
                 grounded = false;
                 Jump();
@@ -147,9 +160,41 @@ namespace Player
         private void Jump(float powerMultiplier)
         {
             animator.JumpCount++;
-            jumpingCount++;
+            JumpingCount++;
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, 0f);
             rb.AddForce(Vector2.up * (stat.JumpPower * powerMultiplier), ForceMode2D.Impulse);
+        }
+
+        // 발밑에 밟을 수 있는 거품이 있으면 true. 서버에서는 밟힌 거품을 터뜨리고 증강 트리거를 알림
+        // 올라가는 중에는 밟지 않음 (점프 직후 아직 터지지 않은 거품을 다시 밟아 두 번 튀지 않도록)
+        private bool TryStepOnBubbles()
+        {
+            if (entity == null || rb.linearVelocity.y > 0.01f) return false;
+
+            // 클라이언트가 과거 틱부터 다시 계산할 때 거품 transform은 되돌려지지만 물리 콜라이더는 다음 물리 갱신 전까지 옛 위치에 남음
+            // 그대로 검사하면 서버와 1틱 어긋나게 밟으므로, 검사 전에 콜라이더를 지금 transform 위치로 맞춤
+            if (!HasStateAuthority)
+                Physics2D.SyncTransforms();
+
+            Vector2 foot = groundCheck.position;
+            int count = rb.Overlap(bubbleFilter, bubbleHits);
+            int stepped = 0;
+            for (int i = 0; i < count && stepped < steppedBubbles.Length; i++)
+            {
+                Bullet bubble = bubbleHits[i].GetComponentInParent<Bullet>();
+                if (bubble == null || !bubble.CanBeSteppedBy(entity, foot)) continue;
+                if (System.Array.IndexOf(steppedBubbles, bubble, 0, stepped) >= 0) continue; // 콜라이더가 여러 개인 거품
+                steppedBubbles[stepped++] = bubble;
+            }
+            if (stepped == 0) return false;
+
+            if (HasStateAuthority)
+            {
+                for (int i = 0; i < stepped; i++)
+                    steppedBubbles[i].OnStepped(entity);
+            }
+            System.Array.Clear(steppedBubbles, 0, stepped);
+            return true;
         }
 
         // 발밑 타일 종류. 발 가운데 칸을 먼저 보고, 없으면 발 양 끝 칸을 봄
