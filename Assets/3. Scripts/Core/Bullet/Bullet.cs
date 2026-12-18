@@ -40,6 +40,7 @@ public class Bullet : NetworkBehaviour, IAttacker, IPoolable
     [Networked] public int OwnerTeam { get; private set; } // 쏜 플레이어의 팀 (클라이언트도 거품 밟기 점프를 예측할 수 있도록 동기화)
 
     [Networked] public NetworkBool IsDead { get; private set; }
+    [Networked] private NetworkBool WasStepped { get; set; } // 밟혀서 터졌는지 (밟기 연출용)
     [Networked] private TickTimer DeathTimer { get; set; }
     
     [SerializeField] private Animator animator;
@@ -49,6 +50,7 @@ public class Bullet : NetworkBehaviour, IAttacker, IPoolable
     [SerializeField, UnityEngine.Range(0f, 1f)] private float downwardSpeedMultiplier = 0.75f;
     [SerializeField] private EffectData spawnEffect;
     [SerializeField] private EffectData deathEffect; // 피격·수명 종료 등으로 터질 때
+    [SerializeField] private EffectData stepEffect;  // 플레이어가 밟아서 터질 때 (deathEffect와 함께 재생)
 
     [Header("Element")]
     [SerializeField] private BulletAura aura = BulletAura.None;
@@ -219,6 +221,8 @@ public class Bullet : NetworkBehaviour, IAttacker, IPoolable
         if (animator != null)
             animator.SetTrigger("Pop");
         deathEffect.Play(transform.position);
+        if (WasStepped)
+            stepEffect.Play(transform.position);
     }
 
     public override void Render()
@@ -332,6 +336,7 @@ public class Bullet : NetworkBehaviour, IAttacker, IPoolable
         if (!HasStateAuthority || IsDead) return;
         if (stepper != null)
             stepper.NotifyBubbleStepped(this);
+        WasStepped = true;
         Die();
     }
 

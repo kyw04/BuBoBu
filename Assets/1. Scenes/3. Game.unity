@@ -150,6 +150,52 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &105922338
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 105922340}
+  - component: {fileID: 105922339}
+  m_Layer: 0
+  m_Name: BGM
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &105922339
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 105922338}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7bb4f6fbabadc94b94aefc1b0b1cefb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BgmPlayer
+  clip: {fileID: 8300000, guid: 3305ab24e5a796b4395f4bbe8677dd57, type: 3}
+  volume: 0.5
+--- !u!4 &105922340
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 105922338}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &135938662
 GameObject:
   m_ObjectHideFlags: 0
@@ -1052,6 +1098,7 @@ GameObject:
   - component: {fileID: 1133533776}
   - component: {fileID: 1133533775}
   - component: {fileID: 1133533774}
+  - component: {fileID: 1133533778}
   m_Layer: 5
   m_Name: Return Lobby Button
   m_TagString: Untagged
@@ -1161,6 +1208,20 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -480}
   m_SizeDelta: {x: 400, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1133533778
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1133533773}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db83952746d7d934e99df011c20a7ac4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonSound
+  clickSound: {fileID: 8300000, guid: 8c63991576e493a478f5abfd4906ae5e, type: 3}
+  volume: 1
 --- !u!1 &1508028444
 GameObject:
   m_ObjectHideFlags: 0
@@ -1301,6 +1362,7 @@ GameObject:
   - component: {fileID: 1666913990}
   - component: {fileID: 1666913989}
   - component: {fileID: 1666913991}
+  - component: {fileID: 1666913992}
   m_Layer: 5
   m_Name: End Wait Button
   m_TagString: Untagged
@@ -1410,6 +1472,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1666913992
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1666913987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db83952746d7d934e99df011c20a7ac4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonSound
+  clickSound: {fileID: 8300000, guid: 8c63991576e493a478f5abfd4906ae5e, type: 3}
+  volume: 1
 --- !u!1 &1987247499
 GameObject:
   m_ObjectHideFlags: 0
@@ -2407,3 +2483,4 @@ SceneRoots:
   - {fileID: 459371541}
   - {fileID: 498664527}
   - {fileID: 38013076}
+  - {fileID: 105922340}

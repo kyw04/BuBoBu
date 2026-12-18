@@ -2445,6 +2445,10 @@ MonoBehaviour:
   team1Color: {r: 0.3, g: 0.6, b: 1, a: 1}
   team2Color: {r: 1, g: 0.35, b: 0.35, a: 1}
   emptyColor: {r: 1, g: 1, b: 1, a: 0.25}
+  popScale: 1.8
+  popDuration: 0.45
+  matchPointPulse: 0.15
+  matchPointSpeed: 5
 --- !u!114 &3354146123517168973
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2514,6 +2518,10 @@ MonoBehaviour:
   healFillSpeed: 0.6
   healFlashDuration: 0.35
   healFlashColor: {r: 0.55, g: 1, b: 0.55, a: 1}
+  slotMoveDuration: 0.4
+  slotOrbitRadius: 60
+  slotOrbitScale: 0.12
+  slotPromoteScale: 0.9
   acquirePopDuration: 0.45
   acquireStagger: 0.12
   acquireGlowDuration: 0.6
@@ -2545,6 +2553,7 @@ MonoBehaviour:
   warningTime: 10
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   warningColor: {r: 1, g: 0.35, b: 0.35, a: 1}
+  timeoutSound: {fileID: 8300000, guid: f00a0df154e5de04ab201c99f493dcd9, type: 3}
 --- !u!1 &3357571304332222369
 GameObject:
   m_ObjectHideFlags: 0

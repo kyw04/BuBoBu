@@ -66,8 +66,22 @@ public class EffectPool : MonoBehaviour
         AudioSource source = soundPool.Get();
         source.transform.position = position;
         source.clip = clip;
+        source.volume = 1f;
         source.Play();
         StartCoroutine(ReleaseSoundAfter(source, clip.length));
+    }
+
+    // 화면 위치와 상관없이 항상 들리는 소리 (UI 클릭, 승리/패배, 시간 초과 등)
+    public static void PlayUI(AudioClip clip, float volume = 1f)
+    {
+        if (clip == null || Application.isBatchMode) return; // 데디케이티드 서버는 연출 불필요
+
+        EffectPool pool = Instance;
+        AudioSource source = pool.soundPool.Get();
+        source.clip = clip;
+        source.volume = volume;
+        source.Play();
+        pool.StartCoroutine(pool.ReleaseSoundAfter(source, clip.length));
     }
 
     private static Camera cachedCamera;

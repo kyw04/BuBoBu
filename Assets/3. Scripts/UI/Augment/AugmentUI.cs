@@ -11,6 +11,7 @@ public class AugmentUI : MonoBehaviour
     [SerializeField] private AugmentButton[] buttons;
     [SerializeField] private Image timeFill;
     [SerializeField] private TMP_Text timeText;
+    [SerializeField] private AudioClip selectSound; // 증강을 골랐을 때
     [SerializeField] private Sprite gunFrame; // 총 선택 카드 배경 프레임
     [SerializeField] private float inputBlockDuration = 1f; // 패널이 뜬 직후 오클릭 방지
 
@@ -228,6 +229,7 @@ public class AugmentUI : MonoBehaviour
         AugmentSelector target = selector;
         selector = null; // 서버 응답 전에 중복 클릭 방지
         resultReceived = false;
+        EffectPool.PlayUI(selectSound);
         PlayOutro(slot);
         target.Select(slot);
     }

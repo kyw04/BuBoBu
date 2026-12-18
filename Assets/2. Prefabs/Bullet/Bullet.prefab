@@ -260,6 +260,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3f02e4a5b73691b429d8ec67c8b0a066, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player.Bullet
+  _OwnerTeam: 0
   _IsDead:
     _value: 0
   animator: {fileID: 6787926210881686901}
@@ -273,6 +274,14 @@ MonoBehaviour:
   deathEffect:
     sound: {fileID: 0}
     particle: {fileID: 0}
+  stepEffect:
+    sound: {fileID: 8300000, guid: d5c03a0d4f2188444b76d83346627479, type: 3}
+    particle: {fileID: 0}
+  aura: 0
+  slowAmount: 0
+  slowSeconds: 0
+  stunSeconds: 0
+  wallPierceSeconds: 0
 --- !u!114 &-1429590751756025845
 MonoBehaviour:
   m_ObjectHideFlags: 0

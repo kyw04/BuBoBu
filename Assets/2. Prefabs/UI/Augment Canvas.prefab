@@ -338,6 +338,7 @@ MonoBehaviour:
   - {fileID: 9014959250344589860}
   timeFill: {fileID: 9075355823483596255}
   timeText: {fileID: 6671052869852584866}
+  selectSound: {fileID: 8300000, guid: a0648a5b01abac642926114dfa11d28e, type: 3}
   gunFrame: {fileID: 21300000, guid: e7914027b59c8a2498b9341cc5e851d5, type: 3}
   inputBlockDuration: 1
 --- !u!1 &794599617438586483

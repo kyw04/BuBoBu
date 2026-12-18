@@ -945,6 +945,7 @@ GameObject:
   - component: {fileID: 8725701827184289484}
   - component: {fileID: 7230840744652778413}
   - component: {fileID: 8862588173568297193}
+  - component: {fileID: 5582865030456919321}
   m_Layer: 5
   m_Name: Join Button
   m_TagString: Untagged
@@ -1076,6 +1077,20 @@ MonoBehaviour:
   m_LayoutPriority: 1
   m_MaxWidth: -1
   m_MaxHeight: -1
+--- !u!114 &5582865030456919321
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3040589241452970258}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db83952746d7d934e99df011c20a7ac4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonSound
+  clickSound: {fileID: 8300000, guid: 8c63991576e493a478f5abfd4906ae5e, type: 3}
+  volume: 1
 --- !u!1 &3399448784307872048
 GameObject:
   m_ObjectHideFlags: 0
@@ -1592,6 +1607,7 @@ GameObject:
   - component: {fileID: 5786658051358770135}
   - component: {fileID: 2253877971820047296}
   - component: {fileID: 5130560252187303959}
+  - component: {fileID: 4809125225053186884}
   m_Layer: 5
   m_Name: Join Button
   m_TagString: Untagged
@@ -1723,6 +1739,20 @@ MonoBehaviour:
   m_LayoutPriority: 1
   m_MaxWidth: -1
   m_MaxHeight: -1
+--- !u!114 &4809125225053186884
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4129482201529584792}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db83952746d7d934e99df011c20a7ac4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonSound
+  clickSound: {fileID: 8300000, guid: 8c63991576e493a478f5abfd4906ae5e, type: 3}
+  volume: 1
 --- !u!1 &4161799899636724327
 GameObject:
   m_ObjectHideFlags: 0
@@ -1735,6 +1765,7 @@ GameObject:
   - component: {fileID: 2940952706563349200}
   - component: {fileID: 1375501946696495192}
   - component: {fileID: 3616021948997145666}
+  - component: {fileID: 5822804549154529525}
   m_Layer: 5
   m_Name: Start Button
   m_TagString: Untagged
@@ -1844,6 +1875,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &5822804549154529525
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4161799899636724327}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db83952746d7d934e99df011c20a7ac4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonSound
+  clickSound: {fileID: 8300000, guid: 8c63991576e493a478f5abfd4906ae5e, type: 3}
+  volume: 1
 --- !u!1 &4325975578870080157
 GameObject:
   m_ObjectHideFlags: 0
@@ -1857,6 +1902,7 @@ GameObject:
   - component: {fileID: 6768891163046122978}
   - component: {fileID: 5357267757005617421}
   - component: {fileID: 3765431132858054341}
+  - component: {fileID: 3547608579900659762}
   m_Layer: 5
   m_Name: Show Button
   m_TagString: Untagged
@@ -1988,6 +2034,20 @@ MonoBehaviour:
   m_LayoutPriority: 1
   m_MaxWidth: -1
   m_MaxHeight: -1
+--- !u!114 &3547608579900659762
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4325975578870080157}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db83952746d7d934e99df011c20a7ac4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonSound
+  clickSound: {fileID: 8300000, guid: 8c63991576e493a478f5abfd4906ae5e, type: 3}
+  volume: 1
 --- !u!1 &4670905790385359959
 GameObject:
   m_ObjectHideFlags: 0
@@ -3132,6 +3192,7 @@ GameObject:
   - component: {fileID: 3125159399889835865}
   - component: {fileID: 7550443607174826175}
   - component: {fileID: 3718512070968231155}
+  - component: {fileID: 8901138858518990105}
   m_Layer: 5
   m_Name: Copy Button
   m_TagString: Untagged
@@ -3263,6 +3324,20 @@ MonoBehaviour:
   m_LayoutPriority: 1
   m_MaxWidth: -1
   m_MaxHeight: -1
+--- !u!114 &8901138858518990105
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6635488914471699446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db83952746d7d934e99df011c20a7ac4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonSound
+  clickSound: {fileID: 8300000, guid: 8c63991576e493a478f5abfd4906ae5e, type: 3}
+  volume: 1
 --- !u!1 &7080510944494946347
 GameObject:
   m_ObjectHideFlags: 0
@@ -3745,6 +3820,7 @@ GameObject:
   - component: {fileID: 1601608021482982246}
   - component: {fileID: 5551789581136207643}
   - component: {fileID: 6762955755775236939}
+  - component: {fileID: 1411465347126323751}
   m_Layer: 5
   m_Name: Leave Button
   m_TagString: Untagged
@@ -3854,6 +3930,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1411465347126323751
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7649779398172782117}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db83952746d7d934e99df011c20a7ac4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonSound
+  clickSound: {fileID: 8300000, guid: 8c63991576e493a478f5abfd4906ae5e, type: 3}
+  volume: 1
 --- !u!1 &8027823735169269876
 GameObject:
   m_ObjectHideFlags: 0

@@ -24,6 +24,11 @@ public class RoundResultBannerUI : MonoBehaviour
     [SerializeField] private Color winColor = new(1f, 0.85f, 0.2f, 1f);
     [SerializeField] private Color loseColor = new(0.6f, 0.65f, 0.75f, 1f);
 
+    [Header("소리")]
+    [SerializeField] private AudioClip winSound;
+    [SerializeField] private AudioClip loseSound;
+    [SerializeField] private float timeoutSoundDelay = 1.2f; // 시간 종료로 끝났으면 시간 초과음이 먼저 나오도록 승리/패배음을 미룸
+
     [Header("연출")]
     [SerializeField] private float bandDuration = 0.15f;  // 띠가 펼쳐지는 시간
     [SerializeField] private float slamScale = 3f;        // 글자가 이 크기에서 1로 내려찍힘
@@ -104,6 +109,10 @@ public class RoundResultBannerUI : MonoBehaviour
             string timeout = game.LastRoundTimeout ? "시간 종료!  " : string.Empty;
             subText.text = $"{timeout}{TeamText(0, $"{game.GetWins(0)}")}  :  {TeamText(1, $"{game.GetWins(1)}")}";
         }
+
+        AudioClip resultSound = won || local == null ? winSound : loseSound;
+        DOVirtual.DelayedCall(game.LastRoundTimeout ? timeoutSoundDelay : 0f, () => EffectPool.PlayUI(resultSound))
+            .SetLink(gameObject);
 
         tween?.Kill();
         SetCounted(true);

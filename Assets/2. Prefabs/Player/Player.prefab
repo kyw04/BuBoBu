@@ -497,7 +497,7 @@ MonoBehaviour:
     RawGuidValue: 50aa76c010920b04ea640673c4b82cc6l
   firePoint: {fileID: 1589101494678389375}
   fireEffect:
-    sound: {fileID: 8300000, guid: bd0e5e66b248eed48a522956321fafe3, type: 3}
+    sound: {fileID: 8300000, guid: c1cfd4456021276419397b699b61b87e, type: 3}
     particle: {fileID: 0}
   database: {fileID: 11400000, guid: 97aaf014d4a4e744a81ebccb40d3ed24, type: 2}
   ammoImage: {fileID: 578670483599485496}
@@ -1183,10 +1183,11 @@ MonoBehaviour:
   _IgnoreHitCharges: 0
   _RoundIgnoreHitCharges: 0
   _BlockCount: 0
+  _ReviveCount: 0
   _Kills: 0
   _DamageDealt: 0
   hitEffect:
-    sound: {fileID: 0}
+    sound: {fileID: 8300000, guid: 1864cc0a89157a04eb9b448f4c8fcbf0, type: 3}
     particle: {fileID: 0}
   hitFlash: {fileID: 7208382616122332601}
   deathEffect:
@@ -1438,6 +1439,7 @@ MonoBehaviour:
   jumpStretch: 0.25
   landSquash: 0.3
   volumeKeep: 0.8
+  minAirTime: 0.15
   frequency: 22
   damping: 9
 --- !u!1 &8901942712545726343

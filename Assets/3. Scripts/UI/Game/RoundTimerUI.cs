@@ -11,14 +11,21 @@ public class RoundTimerUI : MonoBehaviour
     [SerializeField] private float warningTime = 10f;
     [SerializeField] private Color normalColor = Color.white;
     [SerializeField] private Color warningColor = new(1f, 0.35f, 0.35f);
+    [SerializeField] private AudioClip timeoutSound; // 라운드가 시간 종료로 끝났을 때
 
     private int shownSeconds = -1;
+    private bool wasPlaying;
 
     private void Update()
     {
         if (timerText == null) return;
 
-        bool playing = game != null && game.Object && game.Object.IsValid && game.Phase == GamePhase.Playing;
+        bool valid = game != null && game.Object && game.Object.IsValid;
+        bool playing = valid && game.Phase == GamePhase.Playing;
+        if (wasPlaying && !playing && valid && game.LastRoundTimeout)
+            EffectPool.PlayUI(timeoutSound);
+        wasPlaying = playing;
+
         if (!playing)
         {
             shownSeconds = -1;
