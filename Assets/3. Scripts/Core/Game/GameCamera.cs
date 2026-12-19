@@ -33,7 +33,7 @@ public class GameCamera : MonoBehaviour
         confiner.InvalidateBoundingShapeCache();
     }
 
-    // 내 플레이어를 따라감. 죽어 있어도 그 자리를 보다가 부활하면 다시 따라감 (같은 오브젝트라 대상은 그대로)
+    // 내 플레이어를 따라감. 죽으면 살아 있는 같은 팀원을 관전하다가 부활하면 다시 나를 따라감
     // 내 캐릭터가 없으면(게임 중에 들어와 관전) 살아 있는 플레이어를 따라가고, 클릭하면 다음 플레이어로 바꿈
     private void UpdateTarget()
     {
@@ -43,6 +43,19 @@ public class GameCamera : MonoBehaviour
         Entity local = game.LocalPlayer;
         if (local != null)
         {
+            // 죽어 있으면 살아 있는 같은 팀원을 관전, 클릭하면 다음 팀원. 살아 있는 팀원이 없으면 내 죽은 자리를 봄
+            if (local.IsDead)
+            {
+                bool nextMate = Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
+                if (!nextMate && current != local.transform && IsWatchable(current)) return;
+
+                Transform mate = FindNextSpectateTarget(current, local.Team, aliveOnly: true);
+                Transform watch = mate != null ? mate : local.transform;
+                if (current != watch)
+                    cinemachineCamera.Target.TrackingTarget = watch;
+                return;
+            }
+
             if (current != local.transform)
                 cinemachineCamera.Target.TrackingTarget = local.transform;
             return;
@@ -62,8 +75,9 @@ public class GameCamera : MonoBehaviour
         return entity.Object && entity.Object.IsValid && !entity.IsDead;
     }
 
-    // current 다음 순서의 살아 있는 플레이어 (없으면 죽은 플레이어라도)
-    private Transform FindNextSpectateTarget(Transform current)
+    // current 다음 순서의 살아 있는 플레이어 (aliveOnly가 아니면, 없을 때 죽은 플레이어라도)
+    // team이 0 이상이면 그 팀 플레이어만 고름
+    private Transform FindNextSpectateTarget(Transform current, int team = -1, bool aliveOnly = false)
     {
         IReadOnlyList<Entity> players = game.Players;
         int count = players.Count;
@@ -84,8 +98,9 @@ public class GameCamera : MonoBehaviour
         {
             Entity entity = players[(start + n) % count];
             if (entity == null || !entity.Object || !entity.Object.IsValid) continue;
+            if (team >= 0 && entity.Team != team) continue;
             if (!entity.IsDead) return entity.transform;
-            if (fallback == null) fallback = entity.transform;
+            if (!aliveOnly && fallback == null) fallback = entity.transform;
         }
         return fallback;
     }
