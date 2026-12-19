@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Fusion;
 using PangPangShotNetwork;
+using Player;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -18,6 +19,7 @@ public class TestLauncher : MonoBehaviour
     [SerializeField] private string sessionName;  // 비우면 PC마다 고정된 이름 (다른 사람 테스트와 안 섞이게)
     [SerializeField] private string playerName;   // 비우면 플레이어NNN
     [SerializeField] private bool dummiesAutoSelect = true; // 더미가 증강 선택 차례면 바로 무작위로 고름
+    [SerializeField] private bool dummiesAttack;            // 더미가 가장 가까운 살아 있는 적을 조준해 계속 쏨
 
     private NetworkRunner runner;
     private string session;
@@ -157,8 +159,42 @@ public class TestLauncher : MonoBehaviour
                 entity.PlayerName = $"더미{number}";
             });
 
-        if (dummy != null)
-            dummies.Add(dummy);
+        if (dummy == null) return;
+        dummies.Add(dummy);
+
+        // 입력 권한이 없으니 서버가 대신 입력을 넣음. 공격 토글이 꺼져 있으면 입력 없음(가만히 서 있음)
+        var entity = dummy.GetComponent<Entity>();
+        if (dummy.TryGetComponent(out PlayerInputReader reader))
+            reader.ServerInputOverride = () => DummyInput(entity);
+    }
+
+    // 가장 가까운 살아 있는 적을 조준하고 공격 버튼을 누르고 있는 입력. 적이 없으면 입력 없음
+    private NetworkInputData? DummyInput(Entity dummy)
+    {
+        if (!dummiesAttack || dummy == null) return null;
+
+        GameManager game = Game;
+        if (game == null) return null;
+
+        Entity target = null;
+        float best = float.MaxValue;
+        foreach (Entity entity in game.Players)
+        {
+            if (entity == null || entity == dummy || entity.Team == dummy.Team) continue;
+            if (!entity.Object || !entity.Object.IsValid || entity.IsDead) continue;
+
+            float distance = ((Vector2)(entity.transform.position - dummy.transform.position)).sqrMagnitude;
+            if (distance < best)
+            {
+                best = distance;
+                target = entity;
+            }
+        }
+        if (target == null) return null;
+
+        var data = new NetworkInputData { AimPoint = target.transform.position };
+        data.Buttons.Set(NetworkInputData.AttackButton, true);
+        return data;
     }
 
     private void RemoveDummies()
@@ -252,6 +288,7 @@ public class TestLauncher : MonoBehaviour
         if (GUILayout.Button("모두 제거")) RemoveDummies();
         GUILayout.EndHorizontal();
         dummiesAutoSelect = GUILayout.Toggle(dummiesAutoSelect, "더미는 증강을 바로 무작위로 고름");
+        dummiesAttack = GUILayout.Toggle(dummiesAttack, "더미가 가장 가까운 적을 공격함");
 
         GUI.enabled = game.CanStart;
         if (GUILayout.Button(game.CanStart ? "게임 시작" : "게임 시작 (로비에서 팀마다 1명 이상 필요)"))

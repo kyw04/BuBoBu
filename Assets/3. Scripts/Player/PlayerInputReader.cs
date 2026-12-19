@@ -22,6 +22,9 @@ namespace Player
         
         public bool HasInput { get; private set; }
 
+        // 서버 전용: 입력 권한이 없는 캐릭터(테스트 더미 등)에 서버가 대신 넣어 주는 입력. null을 돌려주면 입력 없음
+        public System.Func<NetworkInputData?> ServerInputOverride { get; set; }
+
         public override void Spawned()
         {
             entity = GetComponent<Entity>();
@@ -31,6 +34,15 @@ namespace Player
         {
             // 사망했거나 라운드 진행 중이 아니면 입력이 없는 것처럼 처리
             bool hasInput = GetInput(out NetworkInputData input);
+            if (!hasInput && Runner.IsServer && ServerInputOverride != null)
+            {
+                NetworkInputData? overrideInput = ServerInputOverride();
+                if (overrideInput.HasValue)
+                {
+                    input = overrideInput.Value;
+                    hasInput = true;
+                }
+            }
             if (hasInput && entity != null && !entity.CanAct)
             {
                 PreviousButtons = input.Buttons;
